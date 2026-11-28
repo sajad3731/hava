@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 final class HavaAppDelegate: NSObject, NSApplicationDelegate {
     let monitor = AirQualityMonitor()
+    let notifications = NotificationManager()
     private(set) var panelController: WidgetPanelController?
     private var wakeObserver: NSObjectProtocol?
 
@@ -23,6 +24,18 @@ final class HavaAppDelegate: NSObject, NSApplicationDelegate {
         let controller = WidgetPanelController(monitor: monitor)
         self.panelController = controller
         controller.syncPanels()
+
+        monitor.onReadingUpdated = { [weak self] reading in
+            guard let self else { return }
+            self.notifications.handleReading(
+                reading,
+                enabled: self.monitor.preferences.notificationsEnabled,
+                language: self.monitor.preferences.language
+            )
+        }
+        if monitor.preferences.notificationsEnabled {
+            notifications.requestPermissionIfNeeded()
+        }
 
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
@@ -86,7 +99,12 @@ struct HavaApp: App {
                 monitor: monitor,
                 isLaunchAtLoginEnabled: { LaunchAtLoginManager.isEnabled() },
                 setLaunchAtLogin: { LaunchAtLoginManager.setEnabled($0) },
-                onWidgetsChanged: { delegate.panelController?.syncPanels() }
+                onWidgetsChanged: { delegate.panelController?.syncPanels() },
+                onNotificationsToggled: { enabled in
+                    if enabled {
+                        delegate.notifications.requestPermissionIfNeeded()
+                    }
+                }
             )
         }
     }

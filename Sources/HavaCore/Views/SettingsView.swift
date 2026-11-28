@@ -5,6 +5,7 @@ public struct SettingsView: View {
     public let isLaunchAtLoginEnabled: () -> Bool
     public let setLaunchAtLogin: (Bool) -> Void
     public let onWidgetsChanged: () -> Void
+    public let onNotificationsToggled: (Bool) -> Void
 
     @State private var showCityPicker = false
     @State private var showAddWidgetCityPicker = false
@@ -14,12 +15,14 @@ public struct SettingsView: View {
         monitor: AirQualityMonitor,
         isLaunchAtLoginEnabled: @escaping () -> Bool = { false },
         setLaunchAtLogin: @escaping (Bool) -> Void = { _ in },
-        onWidgetsChanged: @escaping () -> Void = {}
+        onWidgetsChanged: @escaping () -> Void = {},
+        onNotificationsToggled: @escaping (Bool) -> Void = { _ in }
     ) {
         self.monitor = monitor
         self.isLaunchAtLoginEnabled = isLaunchAtLoginEnabled
         self.setLaunchAtLogin = setLaunchAtLogin
         self.onWidgetsChanged = onWidgetsChanged
+        self.onNotificationsToggled = onNotificationsToggled
     }
 
     private var prefs: HavaPreferences { monitor.preferences }
@@ -150,7 +153,10 @@ public struct SettingsView: View {
                 Toggle(
                     isOn: Binding(
                         get: { prefs.notificationsEnabled },
-                        set: { prefs.notificationsEnabled = $0 }
+                        set: {
+                            prefs.notificationsEnabled = $0
+                            onNotificationsToggled($0)
+                        }
                     )
                 ) {
                     VStack(alignment: .leading, spacing: 2) {
