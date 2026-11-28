@@ -40,17 +40,40 @@ public struct WidgetInstanceConfig: Codable, Sendable, Equatable, Identifiable {
     public var cityId: String?
     public var size: WidgetSizeFamily
     public var originsByDisplay: [String: StoredPoint]
+    public var sizesByDisplay: [String: WidgetSizeFamily]
 
     public init(
         id: UUID = UUID(),
         cityId: String? = nil,
         size: WidgetSizeFamily = .medium,
-        originsByDisplay: [String: StoredPoint] = [:]
+        originsByDisplay: [String: StoredPoint] = [:],
+        sizesByDisplay: [String: WidgetSizeFamily] = [:]
     ) {
         self.id = id
         self.cityId = cityId
         self.size = size
         self.originsByDisplay = originsByDisplay
+        self.sizesByDisplay = sizesByDisplay
+    }
+
+    public func size(forDisplay displayKey: String?) -> WidgetSizeFamily {
+        if let displayKey, let perDisplay = sizesByDisplay[displayKey] {
+            return perDisplay
+        }
+        return size
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, cityId, size, originsByDisplay, sizesByDisplay
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        cityId = try c.decodeIfPresent(String.self, forKey: .cityId)
+        size = try c.decodeIfPresent(WidgetSizeFamily.self, forKey: .size) ?? .medium
+        originsByDisplay = try c.decodeIfPresent([String: StoredPoint].self, forKey: .originsByDisplay) ?? [:]
+        sizesByDisplay = try c.decodeIfPresent([String: WidgetSizeFamily].self, forKey: .sizesByDisplay) ?? [:]
     }
 }
 
@@ -158,9 +181,17 @@ public final class HavaPreferences {
         widgetInstances.removeAll { $0.id == id }
     }
 
-    public func updateWidgetSize(id: UUID, size: WidgetSizeFamily) {
+    public func updateWidgetSize(id: UUID, displayKey: String? = nil, size: WidgetSizeFamily) {
         guard let idx = widgetInstances.firstIndex(where: { $0.id == id }) else { return }
         widgetInstances[idx].size = size
+        if let displayKey {
+            widgetInstances[idx].sizesByDisplay[displayKey] = size
+        }
+    }
+
+    public func updateWidgetCity(id: UUID, cityId: String?) {
+        guard let idx = widgetInstances.firstIndex(where: { $0.id == id }) else { return }
+        widgetInstances[idx].cityId = cityId
     }
 
     public func updateWidgetOrigin(id: UUID, displayKey: String, origin: StoredPoint) {

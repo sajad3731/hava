@@ -5,10 +5,15 @@ import SwiftUI
 @MainActor
 final class HavaAppDelegate: NSObject, NSApplicationDelegate {
     let monitor = AirQualityMonitor()
+    private(set) var panelController: WidgetPanelController?
     private var wakeObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+
+        let controller = WidgetPanelController(monitor: monitor)
+        self.panelController = controller
+        controller.syncPanels()
 
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
@@ -27,6 +32,7 @@ final class HavaAppDelegate: NSObject, NSApplicationDelegate {
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
         }
+        panelController?.invalidate()
         monitor.stop()
     }
 }
@@ -70,7 +76,8 @@ struct HavaApp: App {
             SettingsView(
                 monitor: monitor,
                 isLaunchAtLoginEnabled: { LaunchAtLoginManager.isEnabled() },
-                setLaunchAtLogin: { LaunchAtLoginManager.setEnabled($0) }
+                setLaunchAtLogin: { LaunchAtLoginManager.setEnabled($0) },
+                onWidgetsChanged: { delegate.panelController?.syncPanels() }
             )
         }
     }

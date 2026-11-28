@@ -11,8 +11,14 @@ public struct WidgetCardView: View {
     public let language: AppLanguage
     public let isEditing: Bool
     public let isAnimationPaused: Bool
+    public let canRemoveInEditMode: Bool
     public let onPickCity: () -> Void
     public let onRetry: () -> Void
+    public let onSelectSize: ((WidgetSizeFamily) -> Void)?
+    public let onDoneEditing: (() -> Void)?
+    public let onRemoveWidget: (() -> Void)?
+    public let onStartEditing: (() -> Void)?
+    public let onHideWidget: (() -> Void)?
 
     public init(
         state: AirQualityMonitor.ViewState,
@@ -20,16 +26,28 @@ public struct WidgetCardView: View {
         language: AppLanguage,
         isEditing: Bool = false,
         isAnimationPaused: Bool = false,
+        canRemoveInEditMode: Bool = false,
         onPickCity: @escaping () -> Void = {},
-        onRetry: @escaping () -> Void = {}
+        onRetry: @escaping () -> Void = {},
+        onSelectSize: ((WidgetSizeFamily) -> Void)? = nil,
+        onDoneEditing: (() -> Void)? = nil,
+        onRemoveWidget: (() -> Void)? = nil,
+        onStartEditing: (() -> Void)? = nil,
+        onHideWidget: (() -> Void)? = nil
     ) {
         self.state = state
         self.sizeFamily = sizeFamily
         self.language = language
         self.isEditing = isEditing
         self.isAnimationPaused = isAnimationPaused
+        self.canRemoveInEditMode = canRemoveInEditMode
         self.onPickCity = onPickCity
         self.onRetry = onRetry
+        self.onSelectSize = onSelectSize
+        self.onDoneEditing = onDoneEditing
+        self.onRemoveWidget = onRemoveWidget
+        self.onStartEditing = onStartEditing
+        self.onHideWidget = onHideWidget
     }
 
     private var activeBand: AQIBand {
@@ -65,8 +83,27 @@ public struct WidgetCardView: View {
         .modifier(LiquidGlassSurfaceModifier(band: activeBand, shape: cardShape, reduceTransparency: reduceTransparency))
         .overlay {
             if isEditing {
-                cardShape
-                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                editModeOverlay
+            }
+        }
+        .contextMenu {
+            if let onStartEditing, !isEditing {
+                Button(HavaStrings.string("menu.edit_widget", language: language), action: onStartEditing)
+            } else if let onDoneEditing, isEditing {
+                Button(HavaStrings.string("menu.done_editing", language: language), action: onDoneEditing)
+            }
+            if let onSelectSize {
+                Menu(HavaStrings.string("settings.widget_size", language: language)) {
+                    Button(HavaStrings.string("settings.size_small", language: language)) { onSelectSize(.small) }
+                    Button(HavaStrings.string("settings.size_medium", language: language)) { onSelectSize(.medium) }
+                    Button(HavaStrings.string("settings.size_large", language: language)) { onSelectSize(.large) }
+                }
+            }
+            Button(HavaStrings.string("status.choose_city", language: language), action: onPickCity)
+            Button(HavaStrings.string("status.refresh", language: language), action: onRetry)
+            if let onHideWidget {
+                Divider()
+                Button(HavaStrings.string("menu.hide_widget", language: language), action: onHideWidget)
             }
         }
         .opacity(isStaleState ? 0.86 : 1.0)
@@ -74,6 +111,64 @@ public struct WidgetCardView: View {
         .environment(\.layoutDirection, language.layoutDirection)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilitySummary)
+    }
+
+    private var editModeOverlay: some View {
+        ZStack(alignment: .top) {
+            cardShape
+                .strokeBorder(Color.accentColor.opacity(0.9), lineWidth: 2)
+
+            HStack(spacing: 4) {
+                if let onSelectSize {
+                    ForEach(WidgetSizeFamily.allCases, id: \.self) { fam in
+                        Button {
+                            onSelectSize(fam)
+                        } label: {
+                            Text(shortSizeTag(fam))
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 3)
+                                .background(
+                                    fam == sizeFamily ? Color.accentColor : Color.clear,
+                                    in: Capsule()
+                                )
+                                .foregroundStyle(fam == sizeFamily ? Color.white : Color.primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Spacer(minLength: 2)
+
+                if canRemoveInEditMode, let onRemoveWidget {
+                    Button(action: onRemoveWidget) {
+                        Image(systemName: "minus.circle.fill")
+                            .foregroundStyle(.red)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if let onDoneEditing {
+                    Button(action: onDoneEditing) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(.regularMaterial, in: Capsule())
+            .padding(8)
+        }
+    }
+
+    private func shortSizeTag(_ family: WidgetSizeFamily) -> String {
+        switch family {
+        case .small: language.isPersian ? "ک" : "S"
+        case .medium: language.isPersian ? "م" : "M"
+        case .large: language.isPersian ? "ب" : "L"
+        }
     }
 
     private var isStaleState: Bool {
