@@ -124,7 +124,9 @@ final class WidgetPanelController {
     private var screenObserver: NSObjectProtocol?
     private var sleepObserver: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
+    private var activeAppObserver: NSObjectProtocol?
     private var occlusionObservers: [UUID: NSObjectProtocol] = [:]
+    private var occlusionTimer: Timer?
     private var cityPickerWindow: NSWindow?
 
     private static let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
@@ -162,16 +164,36 @@ final class WidgetPanelController {
             }
         }
 
+        activeAppObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.refreshCoverageStates()
+            }
+        }
+
+        occlusionTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.refreshCoverageStates()
+            }
+        }
+
         observePreferences()
     }
 
     func invalidate() {
+        occlusionTimer?.invalidate()
+        occlusionTimer = nil
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
         if let sleepObserver { NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver) }
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        if let activeAppObserver { NSWorkspace.shared.notificationCenter.removeObserver(activeAppObserver) }
         screenObserver = nil
         sleepObserver = nil
         wakeObserver = nil
+        activeAppObserver = nil
         for id in Array(entries.keys) {
             removePanel(id: id)
         }
@@ -267,6 +289,7 @@ final class WidgetPanelController {
         )
 
         let hosting = DraggableWidgetHostingView(rootView: rootView)
+        hosting.sizingOptions = []
         hosting.isEditingEnabled = { [weak self] in
             self?.monitor.preferences.isEditingWidgets ?? false
         }
@@ -280,14 +303,17 @@ final class WidgetPanelController {
             forName: NSWindow.didChangeOcclusionStateNotification,
             object: panel,
             queue: .main
-        ) { [weak pauseState, weak panel] _ in
+        ) { [weak self, weak pauseState, weak panel] _ in
             Task { @MainActor in
                 guard let panel, let pauseState else { return }
-                pauseState.isCovered = !panel.occlusionState.contains(.visible)
+                let appKitCovered = !panel.occlusionState.contains(.visible)
+                let windowCovered = self?.isPanelCoveredByWindows(panel) ?? false
+                pauseState.isCovered = appKitCovered || windowCovered
             }
         }
         occlusionObservers[config.id] = occlusionToken
         entries[config.id] = PanelEntry(panel: panel, pauseState: pauseState, displayKey: dispKey)
+        refreshCoverageStates()
     }
 
     private func updatePanel(_ panel: DesktopWidgetPanel, config: WidgetInstanceConfig, index: Int, isEditing: Bool) {
@@ -424,6 +450,52 @@ final class WidgetPanelController {
         for entry in entries.values {
             entry.pauseState.isScreenAsleep = asleep
         }
+    }
+
+    private func refreshCoverageStates() {
+        for entry in entries.values {
+            let appKitCovered = !entry.panel.occlusionState.contains(.visible)
+            let windowCovered = isPanelCoveredByWindows(entry.panel)
+            let next = appKitCovered || windowCovered
+            if entry.pauseState.isCovered != next {
+                entry.pauseState.isCovered = next
+            }
+        }
+    }
+
+    private func isPanelCoveredByWindows(_ panel: NSPanel) -> Bool {
+        guard panel.windowNumber > 0,
+              let screenHeight = NSScreen.screens.first?.frame.height ?? NSScreen.main?.frame.height else {
+            return false
+        }
+        // Convert AppKit bottom-left origin rect to CoreGraphics top-left origin rect.
+        let appKitFrame = panel.frame
+        let cgPanelRect = CGRect(
+            x: appKitFrame.minX,
+            y: screenHeight - appKitFrame.maxY,
+            width: appKitFrame.width,
+            height: appKitFrame.height
+        )
+        let panelArea = cgPanelRect.width * cgPanelRect.height
+        guard panelArea > 0 else { return false }
+
+        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenAboveWindow, .excludeDesktopElements], CGWindowID(panel.windowNumber)) as? [[String: Any]] ?? []
+        for info in windowList {
+            guard let layer = info[kCGWindowLayer as String] as? Int, layer == 0,
+                  let alpha = info[kCGWindowAlpha as String] as? Double, alpha > 0.8,
+                  let boundsDict = info[kCGWindowBounds as String] as? [String: Any],
+                  let winRect = CGRect(dictionaryRepresentation: boundsDict as CFDictionary) else {
+                continue
+            }
+            let intersection = cgPanelRect.intersection(winRect)
+            if !intersection.isNull {
+                let coveredRatio = (intersection.width * intersection.height) / panelArea
+                if coveredRatio >= 0.85 {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     private func presentCityPicker(forWidgetId widgetId: UUID) {

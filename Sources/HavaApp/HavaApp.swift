@@ -9,6 +9,15 @@ final class HavaAppDelegate: NSObject, NSApplicationDelegate {
     private var wakeObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let idx = CommandLine.arguments.firstIndex(of: "--render-previews"),
+           idx + 1 < CommandLine.arguments.count {
+            let outputDir = CommandLine.arguments[idx + 1]
+            NSApp.setActivationPolicy(.prohibited)
+            PreviewScreenshotRenderer.renderAll(to: outputDir)
+            NSApp.terminate(nil)
+            return
+        }
+
         NSApp.setActivationPolicy(.accessory)
 
         let controller = WidgetPanelController(monitor: monitor)

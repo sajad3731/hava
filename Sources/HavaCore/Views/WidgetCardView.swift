@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct WidgetCardView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -11,6 +12,7 @@ public struct WidgetCardView: View {
     public let language: AppLanguage
     public let isEditing: Bool
     public let isAnimationPaused: Bool
+    public let useMaterialBackdrop: Bool
     public let canRemoveInEditMode: Bool
     public let onPickCity: () -> Void
     public let onRetry: () -> Void
@@ -26,6 +28,7 @@ public struct WidgetCardView: View {
         language: AppLanguage,
         isEditing: Bool = false,
         isAnimationPaused: Bool = false,
+        useMaterialBackdrop: Bool = false,
         canRemoveInEditMode: Bool = false,
         onPickCity: @escaping () -> Void = {},
         onRetry: @escaping () -> Void = {},
@@ -40,6 +43,7 @@ public struct WidgetCardView: View {
         self.language = language
         self.isEditing = isEditing
         self.isAnimationPaused = isAnimationPaused
+        self.useMaterialBackdrop = useMaterialBackdrop
         self.canRemoveInEditMode = canRemoveInEditMode
         self.onPickCity = onPickCity
         self.onRetry = onRetry
@@ -74,13 +78,27 @@ public struct WidgetCardView: View {
 
     public var body: some View {
         ZStack {
+            glassBackdropLayer
             backgroundLayers
             contentLayers
                 .padding(sizeFamily == .small ? 14 : 16)
         }
         .frame(width: sizeFamily.size.width, height: sizeFamily.size.height)
         .clipShape(cardShape)
-        .modifier(LiquidGlassSurfaceModifier(band: activeBand, shape: cardShape, reduceTransparency: reduceTransparency))
+        .overlay {
+            cardShape
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(colorScheme == .dark ? 0.24 : 0.65),
+                            Color.white.opacity(colorScheme == .dark ? 0.06 : 0.18)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: colorSchemeContrast == .increased ? 1.5 : 1.0
+                )
+        }
         .overlay {
             if isEditing {
                 editModeOverlay
@@ -177,42 +195,46 @@ public struct WidgetCardView: View {
     }
 
     @ViewBuilder
+    private var glassBackdropLayer: some View {
+        if reduceTransparency || colorSchemeContrast == .increased {
+            cardShape.fill(.background)
+        } else if useMaterialBackdrop {
+            cardShape.fill(.ultraThinMaterial)
+        } else {
+            Color.clear
+                .glassEffect(.regular.tint(AQITheme.accentColor(for: activeBand).opacity(0.12)), in: cardShape)
+        }
+    }
+
+    @ViewBuilder
     private var backgroundLayers: some View {
         let colors = AQITheme.meshColors(for: activeBand, colorScheme: colorScheme)
-        if reduceTransparency {
+        if reduceTransparency || colorSchemeContrast == .increased {
             Rectangle().fill(colors[0])
         } else {
-            MeshGradient(
-                width: 3,
-                height: 3,
-                points: [
-                    [0.0, 0.0], [0.5, 0.0], [1.0, 0.0],
-                    [0.0, 0.5], [0.5, 0.5], [1.0, 0.5],
-                    [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
-                ],
-                colors: colors
+            AnimatedMeshLayer(
+                colors: colors,
+                isPaused: isAnimationPaused || reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
             )
-            .opacity(colorScheme == .dark ? 0.82 : 0.72)
+            .opacity(colorScheme == .dark ? 0.84 : 0.74)
         }
 
         if let skylineKind = currentSkylineKind {
-            GeometryReader { geo in
-                CitySkylineShape(kind: skylineKind)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                (colorScheme == .dark ? Color.white : AQITheme.accentColor(for: activeBand)).opacity(0.16),
-                                .clear
-                            ],
-                            startPoint: .bottom,
-                            endPoint: .top
-                        )
+            CitySkylineShape(kind: skylineKind)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            (colorScheme == .dark ? Color.white : AQITheme.accentColor(for: activeBand)).opacity(0.18),
+                            .clear
+                        ],
+                        startPoint: .bottom,
+                        endPoint: .top
                     )
-                    .frame(height: geo.size.height * (sizeFamily == .large ? 0.24 : 0.34))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+                )
+                .frame(height: sizeFamily.size.height * (sizeFamily == .large ? 0.22 : 0.34))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
 
         AtmosphereLayerView(pm25: activePM25, band: activeBand, isPaused: isAnimationPaused)
@@ -265,24 +287,16 @@ public struct WidgetCardView: View {
 
             Spacer(minLength: 2)
 
-            HStack(alignment: .center, spacing: 10) {
-                aqiGauge(r)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 8) {
+                aqiGauge(r, size: 58)
+                VStack(alignment: .leading, spacing: 3) {
                     Text(HavaFormatter.bandName(for: r, language: language))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AQITheme.badgeTextColor(for: r.band, colorScheme: colorScheme))
                         .lineLimit(2)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.75)
 
-                    if let today = r.todayAverageAQI {
-                        HStack(spacing: 3) {
-                            Text(HavaStrings.string("aqi.today", language: language))
-                            Text(HavaFormatter.integer(today, language: language))
-                                .fontWeight(.semibold)
-                        }
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    }
+                    todayAndTrendRow(r, compact: true)
                 }
             }
 
@@ -295,7 +309,12 @@ public struct WidgetCardView: View {
                 }
                 Text(HavaFormatter.relativeAge(from: r.observedAt, language: language))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 2)
+                if r.isModelEstimate {
+                    Image(systemName: "waveform.path.ecg")
+                        .font(.caption2)
+                }
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
@@ -303,43 +322,44 @@ public struct WidgetCardView: View {
     }
 
     private func mediumLayout(_ r: AQIReading, isStale: Bool) -> some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
                     locationHeader(r, compact: false)
-                    Spacer(minLength: 4)
-                }
 
-                HStack(alignment: .center, spacing: 12) {
-                    aqiGauge(r)
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 5) {
-                            bandIcon(r.band)
-                            Text(HavaFormatter.bandName(for: r, language: language))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AQITheme.badgeTextColor(for: r.band, colorScheme: colorScheme))
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.82)
+                    HStack(alignment: .center, spacing: 12) {
+                        aqiGauge(r)
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 5) {
+                                bandIcon(r.band)
+                                Text(HavaFormatter.bandName(for: r, language: language))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(AQITheme.badgeTextColor(for: r.band, colorScheme: colorScheme))
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.82)
+                            }
+
+                            todayAndTrendRow(r)
                         }
-
-                        todayAndTrendRow(r)
                     }
                 }
 
                 Spacer(minLength: 0)
 
-                sourceFooter(r, isStale: isStale, compact: true)
-            }
-
-            if !r.hourlyHistory.isEmpty {
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(HavaStrings.string("aqi.hourly_trend", language: language))
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    sparkline(r.hourlyHistory)
-                        .frame(width: 118, height: 84)
+                if !r.hourlyHistory.isEmpty {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text(HavaStrings.string("aqi.hourly_trend", language: language))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                        sparkline(r.hourlyHistory)
+                            .frame(width: 118, height: 82)
+                    }
                 }
             }
+
+            Spacer(minLength: 0)
+
+            sourceFooter(r, isStale: isStale, compact: true)
         }
     }
 
@@ -373,9 +393,13 @@ public struct WidgetCardView: View {
                             .foregroundStyle(.secondary)
                         Spacer()
                         if let forecast = r.tomorrowForecast {
-                            Text("\(HavaStrings.string("aqi.tomorrow", language: language)): ~\(HavaFormatter.integer(forecast.averageAQI, language: language))")
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(.secondary)
+                            HStack(spacing: 4) {
+                                Text("\(HavaStrings.string("aqi.tomorrow", language: language)):")
+                                Text(HavaFormatter.integer(forecast.averageAQI, language: language))
+                                    .fontWeight(.semibold)
+                            }
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
                         }
                     }
                     sparkline(r.hourlyHistory)
@@ -434,12 +458,13 @@ public struct WidgetCardView: View {
 
     private func aqiGauge(_ r: AQIReading, size: CGFloat = 62) -> some View {
         let clamped = min(max(Double(r.nowAQI), 0), 500)
-        return Gauge(value: clamped, in: 0...350) {
+        return Gauge(value: clamped, in: 0...500) {
             EmptyView()
         } currentValueLabel: {
             Text(HavaFormatter.integer(r.nowAQI, language: language))
                 .font(.system(size: size * 0.34, weight: .bold, design: .rounded))
                 .monospacedDigit()
+                .minimumScaleFactor(0.75)
                 .contentTransition(.numericText(value: Double(r.nowAQI)))
         }
         .gaugeStyle(.accessoryCircularCapacity)
@@ -447,6 +472,7 @@ public struct WidgetCardView: View {
         .frame(width: size, height: size)
         .scaleEffect(size / 54.0)
         .frame(width: size, height: size)
+        .environment(\.layoutDirection, .leftToRight)
         .help(language.isPersian ? r.semantics.nowLabelFa : r.semantics.nowLabelEn)
     }
 
@@ -475,8 +501,8 @@ public struct WidgetCardView: View {
         .background(.ultraThinMaterial, in: Capsule())
     }
 
-    private func todayAndTrendRow(_ r: AQIReading) -> some View {
-        HStack(spacing: 8) {
+    private func todayAndTrendRow(_ r: AQIReading, compact: Bool = false) -> some View {
+        HStack(spacing: compact ? 4 : 8) {
             if let today = r.todayAverageAQI {
                 HStack(spacing: 3) {
                     Text(HavaStrings.string("aqi.today", language: language))
@@ -485,14 +511,16 @@ public struct WidgetCardView: View {
                         .fontWeight(.semibold)
                         .monospacedDigit()
                 }
-                .font(.caption)
+                .font(compact ? .caption2 : .caption)
                 .help(language.isPersian ? r.semantics.todayLabelFa : r.semantics.todayLabelEn)
             }
 
             if let delta = r.trendDelta, delta != 0 {
                 HStack(spacing: 2) {
                     Image(systemName: delta > 0 ? "arrow.up.right" : "arrow.down.right")
-                    Text(HavaFormatter.integer(abs(delta), language: language))
+                    if !compact {
+                        Text(HavaFormatter.integer(abs(delta), language: language))
+                    }
                 }
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(delta > 0 ? Color.orange : Color.green)
@@ -502,8 +530,20 @@ public struct WidgetCardView: View {
 
     private func sparkline(_ points: [HourlyAQIPoint]) -> some View {
         let recent = Array(points.suffix(24))
+        let maxVal = max(120, recent.map(\.aqi).max() ?? 100)
+        let peakBand = AQIBand.from(aqi: maxVal)
+        let lowBand = AQIBand.from(aqi: recent.map(\.aqi).min() ?? 0)
+        let strokeGrad = LinearGradient(
+            colors: [
+                AQITheme.accentColor(for: peakBand),
+                AQITheme.accentColor(for: activeBand),
+                AQITheme.accentColor(for: lowBand)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+
         return Chart(recent) { point in
-            let bandColor = AQITheme.accentColor(for: AQIBand.from(aqi: point.aqi))
             AreaMark(
                 x: .value("Time", point.date),
                 y: .value("AQI", point.aqi)
@@ -511,7 +551,10 @@ public struct WidgetCardView: View {
             .interpolationMethod(.catmullRom)
             .foregroundStyle(
                 LinearGradient(
-                    colors: [bandColor.opacity(0.32), bandColor.opacity(0.03)],
+                    colors: [
+                        AQITheme.accentColor(for: peakBand).opacity(0.32),
+                        AQITheme.accentColor(for: activeBand).opacity(0.04)
+                    ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -522,33 +565,40 @@ public struct WidgetCardView: View {
                 y: .value("AQI", point.aqi)
             )
             .interpolationMethod(.catmullRom)
-            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
-            .foregroundStyle(bandColor)
+            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+            .foregroundStyle(strokeGrad)
 
-            PointMark(
-                x: .value("Time", point.date),
-                y: .value("AQI", point.aqi)
-            )
-            .symbolSize(point.id == recent.last?.id ? 26 : 0)
-            .foregroundStyle(bandColor)
+            if point.id == recent.last?.id {
+                PointMark(
+                    x: .value("Time", point.date),
+                    y: .value("AQI", point.aqi)
+                )
+                .symbolSize(34)
+                .foregroundStyle(AQITheme.accentColor(for: AQIBand.from(aqi: point.aqi)))
+            }
         }
+        .chartYScale(domain: 0...Double(maxVal + 15))
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func pollutantChips(_ pollutants: [PollutantValue]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 6)], spacing: 6) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
             ForEach(pollutants.prefix(6)) { p in
-                HStack(spacing: 4) {
+                HStack(spacing: 3) {
                     Text(p.kind.symbolText)
                         .font(.caption2.weight(p.isDominant ? .bold : .medium))
+                        .lineLimit(1)
                     Spacer(minLength: 2)
                     Text(formatPollutant(p))
                         .font(.caption2.weight(.semibold))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 7)
                 .padding(.vertical, 5)
                 .background(
                     p.isDominant
@@ -571,7 +621,8 @@ public struct WidgetCardView: View {
         case .aqiSubIndex:
             return HavaFormatter.integer(Int(p.value.rounded()), language: language)
         case .microgramsPerCubicMeter:
-            return "\(HavaFormatter.decimal(p.value, decimals: 1, language: language)) \(p.unit.labelEn)"
+            let num = HavaFormatter.decimal(p.value, decimals: 1, language: language)
+            return "\u{2066}\(num) \(p.unit.labelEn)\u{2069}"
         }
     }
 
@@ -605,29 +656,11 @@ public struct WidgetCardView: View {
     }
 
     private var loadingView: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(.quaternary)
-                    .frame(width: 96, height: 14)
-                Spacer()
-            }
-            Spacer()
-            HStack(spacing: 12) {
-                Circle()
-                    .fill(.quaternary)
-                    .frame(width: 56, height: 56)
-                VStack(alignment: .leading, spacing: 6) {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(.quaternary)
-                        .frame(width: 110, height: 14)
-                    Text(HavaStrings.string("status.loading", language: language))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-        }
+        ShimmerLoadingSkeleton(
+            sizeFamily: sizeFamily,
+            loadingText: HavaStrings.string("status.loading", language: language),
+            reduceMotion: reduceMotion || isAnimationPaused
+        )
     }
 
     private var needsLocationView: some View {
@@ -688,18 +721,72 @@ public struct WidgetCardView: View {
     }
 }
 
-private struct LiquidGlassSurfaceModifier<S: Shape>: ViewModifier {
-    let band: AQIBand
-    let shape: S
-    let reduceTransparency: Bool
+private struct AnimatedMeshLayer: View {
+    let colors: [Color]
+    let isPaused: Bool
 
-    func body(content: Content) -> some View {
-        if reduceTransparency {
-            content
-                .background(.background, in: shape)
-        } else {
-            content
-                .glassEffect(.regular.tint(AQITheme.accentColor(for: band).opacity(0.12)), in: shape)
+    var body: some View {
+        MeshGradient(
+            width: 3,
+            height: 3,
+            points: [
+                [0.0, 0.0], [0.5, 0.0], [1.0, 0.0],
+                [0.0, 0.5], [0.52, 0.48], [1.0, 0.5],
+                [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
+            ],
+            colors: colors
+        )
+    }
+}
+
+private struct ShimmerLoadingSkeleton: View {
+    let sizeFamily: WidgetSizeFamily
+    let loadingText: String
+    let reduceMotion: Bool
+    @State private var shimmerPhase: CGFloat = -1
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(.quaternary)
+                    .frame(width: 96, height: 14)
+                Spacer()
+            }
+            Spacer()
+            HStack(spacing: 12) {
+                Circle()
+                    .fill(.quaternary)
+                    .frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 6) {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(.quaternary)
+                        .frame(width: sizeFamily == .small ? 70 : 120, height: 14)
+                    Text(loadingText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer()
+        }
+        .overlay {
+            if !reduceMotion {
+                LinearGradient(
+                    colors: [.clear, .white.opacity(0.22), .clear],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .offset(x: shimmerPhase * 320)
+                .mask {
+                    RoundedRectangle(cornerRadius: 16)
+                }
+                .onAppear {
+                    withAnimation(.linear(duration: 1.4).repeatForever(autoreverses: false)) {
+                        shimmerPhase = 1
+                    }
+                }
+            }
         }
     }
 }

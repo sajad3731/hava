@@ -78,50 +78,50 @@ func renderIcon(size: Int, spec: IconSpec) -> NSBitmapImageRep? {
     ctx.setLineCap(.round)
     ctx.setLineJoin(.round)
 
-    // Upper breeze ribbon with spiral curl
-    ctx.setLineWidth(max(2.0, s * 0.068))
+    // Upper breeze ribbon with seamless tangent spiral curl
+    ctx.setLineWidth(max(2.0, s * 0.064))
     ctx.beginPath()
-    ctx.move(to: CGPoint(x: s * 0.24, y: s * 0.62))
+    ctx.move(to: CGPoint(x: s * 0.24, y: s * 0.66))
     ctx.addCurve(
-        to: CGPoint(x: s * 0.68, y: s * 0.66),
-        control1: CGPoint(x: s * 0.40, y: s * 0.72),
-        control2: CGPoint(x: s * 0.56, y: s * 0.74)
+        to: CGPoint(x: s * 0.64, y: s * 0.72),
+        control1: CGPoint(x: s * 0.38, y: s * 0.72),
+        control2: CGPoint(x: s * 0.52, y: s * 0.72)
     )
     ctx.addArc(
-        center: CGPoint(x: s * 0.68, y: s * 0.585),
-        radius: s * 0.075,
+        center: CGPoint(x: s * 0.64, y: s * 0.65),
+        radius: s * 0.070,
         startAngle: .pi / 2,
-        endAngle: -.pi * 0.75,
+        endAngle: -.pi * 0.65,
         clockwise: true
     )
     ctx.strokePath()
 
     // Middle breeze wave
-    ctx.setLineWidth(max(2.0, s * 0.064))
+    ctx.setLineWidth(max(2.0, s * 0.062))
     ctx.beginPath()
     ctx.move(to: CGPoint(x: s * 0.22, y: s * 0.46))
     ctx.addCurve(
         to: CGPoint(x: s * 0.78, y: s * 0.48),
-        control1: CGPoint(x: s * 0.40, y: s * 0.38),
-        control2: CGPoint(x: s * 0.60, y: s * 0.56)
+        control1: CGPoint(x: s * 0.42, y: s * 0.40),
+        control2: CGPoint(x: s * 0.58, y: s * 0.54)
     )
     ctx.strokePath()
 
-    // Lower breeze curve with downward curl
-    ctx.setLineWidth(max(1.8, s * 0.058))
+    // Lower breeze curve with seamless downward curl
+    ctx.setLineWidth(max(1.8, s * 0.056))
     ctx.beginPath()
-    ctx.move(to: CGPoint(x: s * 0.30, y: s * 0.31))
+    ctx.move(to: CGPoint(x: s * 0.28, y: s * 0.31))
     ctx.addCurve(
-        to: CGPoint(x: s * 0.62, y: s * 0.30),
-        control1: CGPoint(x: s * 0.44, y: s * 0.35),
-        control2: CGPoint(x: s * 0.54, y: s * 0.34)
+        to: CGPoint(x: s * 0.58, y: s * 0.31),
+        control1: CGPoint(x: s * 0.40, y: s * 0.31),
+        control2: CGPoint(x: s * 0.49, y: s * 0.31)
     )
     ctx.addArc(
-        center: CGPoint(x: s * 0.62, y: s * 0.245),
+        center: CGPoint(x: s * 0.58, y: s * 0.255),
         radius: s * 0.055,
         startAngle: .pi / 2,
-        endAngle: -.pi * 0.85,
-        clockwise: false
+        endAngle: -.pi * 0.75,
+        clockwise: true
     )
     ctx.strokePath()
 
