@@ -139,7 +139,6 @@ enum PreviewScreenshotRenderer {
                 state: state,
                 sizeFamily: size,
                 language: language,
-                isEditing: false,
                 isAnimationPaused: true,
                 useMaterialBackdrop: true
             )

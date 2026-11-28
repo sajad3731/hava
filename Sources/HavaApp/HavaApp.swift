@@ -8,6 +8,7 @@ final class HavaAppDelegate: NSObject, NSApplicationDelegate {
     let notifications = NotificationManager()
     private(set) var panelController: WidgetPanelController?
     private var wakeObserver: NSObjectProtocol?
+    private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let idx = CommandLine.arguments.firstIndex(of: "--render-previews"),
@@ -22,6 +23,9 @@ final class HavaAppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
 
         let controller = WidgetPanelController(monitor: monitor)
+        controller.onOpenSettings = { [weak self] in
+            self?.showSettings()
+        }
         self.panelController = controller
         controller.syncPanels()
 
@@ -50,6 +54,45 @@ final class HavaAppDelegate: NSObject, NSApplicationDelegate {
         monitor.start()
     }
 
+    /// Launching Hava again while it runs (Finder, Spotlight, Launchpad) brings the widget back and
+    /// opens Settings, so the app stays reachable with the widget hidden and no menu bar icon.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        monitor.preferences.showDesktopWidgets = true
+        showSettings()
+        return false
+    }
+
+    /// Settings in a window we own: `openSettings` isn't reachable from the AppKit-hosted widget.
+    func showSettings() {
+        if settingsWindow == nil {
+            let view = SettingsView(
+                monitor: monitor,
+                isLaunchAtLoginEnabled: { LaunchAtLoginManager.isEnabled() },
+                setLaunchAtLogin: { LaunchAtLoginManager.setEnabled($0) },
+                onWidgetsChanged: { [weak self] in self?.panelController?.syncPanels() },
+                onNotificationsToggled: { [weak self] enabled in
+                    if enabled {
+                        self?.notifications.requestPermissionIfNeeded()
+                    }
+                }
+            )
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 520, height: 460),
+                styleMask: [.titled, .closable, .miniaturizable],
+                backing: .buffered,
+                defer: false
+            )
+            window.contentView = NSHostingView(rootView: view)
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+        settingsWindow?.title = HavaStrings.string("menu.settings", language: monitor.preferences.language)
+            .replacingOccurrences(of: "…", with: "")
+        NSApp.activate(ignoringOtherApps: true)
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
@@ -73,12 +116,12 @@ struct HavaApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(
+            get: { monitor.preferences.showMenuBarIcon },
+            set: { monitor.preferences.showMenuBarIcon = $0 }
+        )) {
             MenuBarPopoverView(
                 monitor: monitor,
-                onToggleEditWidget: {
-                    monitor.preferences.isEditingWidgets.toggle()
-                },
                 onToggleDesktopWidget: {
                     monitor.preferences.showDesktopWidgets.toggle()
                 },

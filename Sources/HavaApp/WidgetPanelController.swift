@@ -7,35 +7,27 @@ private final class DesktopWidgetPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    /// Height of the top band that keeps the edit toolbar (size, remove, done) clickable in edit mode.
-    static let editToolbarHeight: CGFloat = 44
-
-    var isEditingEnabled: () -> Bool = { false }
+    var onDragStarted: (() -> Void)?
+    var onDragMoved: ((NSPoint) -> Void)?
     var onDragFinished: ((NSPoint) -> Void)?
+
+    /// Distance the mouse must travel before a press turns into a move instead of a click.
+    private static let dragThreshold: CGFloat = 3
 
     private var dragStartMouseLocation: NSPoint?
     private var dragStartWindowOrigin: NSPoint?
-    private var isDragging = false
+    private(set) var isDragging = false
 
-    /// Moves the panel at the window level, so the drag works no matter which SwiftUI or
-    /// AppKit subview sits under the cursor and even though the panel never becomes key.
+    /// Drag-to-move at any time, like the system desktop widgets. Handled at the window level so
+    /// it works whichever SwiftUI or AppKit subview is under the cursor, and even though the panel
+    /// never becomes key. A press that doesn't move stays a normal click for the content.
     override func sendEvent(_ event: NSEvent) {
-        guard isEditingEnabled() else {
-            resetDrag()
-            super.sendEvent(event)
-            return
-        }
-
         switch event.type {
         case .leftMouseDown:
-            if event.locationInWindow.y >= frame.height - Self.editToolbarHeight {
-                resetDrag()
-                super.sendEvent(event)
-                return
-            }
             dragStartMouseLocation = NSEvent.mouseLocation
             dragStartWindowOrigin = frame.origin
             isDragging = false
+            super.sendEvent(event)
 
         case .leftMouseDragged:
             guard let startMouse = dragStartMouseLocation, let startOrigin = dragStartWindowOrigin else {
@@ -46,26 +38,48 @@ private final class DesktopWidgetPanel: NSPanel {
             let dx = current.x - startMouse.x
             let dy = current.y - startMouse.y
             if !isDragging {
-                guard hypot(dx, dy) >= 3 else { return }
+                guard hypot(dx, dy) >= Self.dragThreshold else {
+                    super.sendEvent(event)
+                    return
+                }
                 isDragging = true
+                cancelContentPress(basedOn: event)
                 NSCursor.closedHand.push()
+                onDragStarted?()
             }
-            setFrameOrigin(NSPoint(x: startOrigin.x + dx, y: startOrigin.y + dy))
+            let origin = NSPoint(x: startOrigin.x + dx, y: startOrigin.y + dy)
+            setFrameOrigin(origin)
+            onDragMoved?(origin)
 
         case .leftMouseUp:
-            guard dragStartMouseLocation != nil else {
-                super.sendEvent(event)
-                return
-            }
             let moved = isDragging
             resetDrag()
             if moved {
                 onDragFinished?(frame.origin)
+            } else {
+                super.sendEvent(event)
             }
 
         default:
             super.sendEvent(event)
         }
+    }
+
+    /// Ends the press the content saw on mouse-down with a release far outside the window,
+    /// so a button under the cursor cancels instead of firing when a drag starts.
+    private func cancelContentPress(basedOn event: NSEvent) {
+        guard let release = NSEvent.mouseEvent(
+            with: .leftMouseUp,
+            location: NSPoint(x: -10_000, y: -10_000),
+            modifierFlags: event.modifierFlags,
+            timestamp: event.timestamp,
+            windowNumber: windowNumber,
+            context: nil,
+            eventNumber: event.eventNumber,
+            clickCount: 1,
+            pressure: 0
+        ) else { return }
+        super.sendEvent(release)
     }
 
     private func resetDrag() {
@@ -99,10 +113,10 @@ private struct DesktopWidgetHostView: View {
     let pauseState: PanelPauseState
     let onPickCity: () -> Void
     let onSelectSize: (WidgetSizeFamily) -> Void
-    let onDoneEditing: () -> Void
     let onRemoveWidget: () -> Void
-    let onStartEditing: () -> Void
     let onHideWidget: () -> Void
+    let onOpenSettings: () -> Void
+    let onQuit: () -> Void
 
     private var widgetConfig: WidgetInstanceConfig {
         monitor.preferences.widgetInstances.first(where: { $0.id == widgetId })
@@ -118,17 +132,17 @@ private struct DesktopWidgetHostView: View {
             state: monitor.state(for: widgetConfig),
             sizeFamily: activeSize,
             language: monitor.preferences.language,
-            isEditing: monitor.preferences.isEditingWidgets,
             isAnimationPaused: pauseState.isPaused,
-            canRemoveInEditMode: monitor.preferences.widgetInstances.count > 1,
+            canRemove: monitor.preferences.widgetInstances.count > 1,
             onPickCity: onPickCity,
             onRetry: { Task { await monitor.refreshNow() } },
             onSelectSize: onSelectSize,
-            onDoneEditing: onDoneEditing,
             onRemoveWidget: onRemoveWidget,
-            onStartEditing: onStartEditing,
-            onHideWidget: onHideWidget
+            onHideWidget: onHideWidget,
+            onOpenSettings: onOpenSettings,
+            onQuit: onQuit
         )
+        .padding(WidgetSizeFamily.cardInset)
     }
 }
 
@@ -149,6 +163,14 @@ final class WidgetPanelController {
     private var occlusionObservers: [UUID: NSObjectProtocol] = [:]
     private var occlusionTimer: Timer?
     private var cityPickerWindow: NSWindow?
+    private var systemWidgetTimer: Timer?
+    private var lastSystemWidgetFrames: [NSRect] = []
+    private var systemWidgetsMovingUntil = Date.distantPast
+    private var isWatchingFast = false
+    private var desktopSlidingUntil = Date.distantPast
+    private let landingPreview = WidgetLandingPreview()
+    private var dragObstacles: [NSRect] = []
+    var onOpenSettings: () -> Void = {}
 
     private static let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
 
@@ -202,9 +224,12 @@ final class WidgetPanelController {
         }
 
         observePreferences()
+        scheduleSystemWidgetWatch(fast: false)
     }
 
     func invalidate() {
+        systemWidgetTimer?.invalidate()
+        systemWidgetTimer = nil
         occlusionTimer?.invalidate()
         occlusionTimer = nil
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
@@ -237,9 +262,9 @@ final class WidgetPanelController {
 
         for (index, config) in prefs.widgetInstances.enumerated() {
             if let existing = entries[config.id] {
-                updatePanel(existing.panel, config: config, index: index, isEditing: prefs.isEditingWidgets)
+                updatePanel(existing.panel, config: config, index: index)
             } else {
-                createPanel(for: config, index: index, isEditing: prefs.isEditingWidgets)
+                createPanel(for: config, index: index)
             }
         }
     }
@@ -247,7 +272,6 @@ final class WidgetPanelController {
     private func observePreferences() {
         withObservationTracking {
             _ = monitor.preferences.showDesktopWidgets
-            _ = monitor.preferences.isEditingWidgets
             _ = monitor.preferences.widgetInstances
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
@@ -257,12 +281,12 @@ final class WidgetPanelController {
         }
     }
 
-    private func createPanel(for config: WidgetInstanceConfig, index: Int, isEditing: Bool) {
+    private func createPanel(for config: WidgetInstanceConfig, index: Int) {
         let screen = targetScreen(for: config) ?? NSScreen.main ?? NSScreen.screens.first
         let dispKey = screen.map(Self.displayKey(for:)) ?? "default"
         let sizeFamily = config.size(forDisplay: dispKey)
-        let origin = resolvedOrigin(for: config, index: index, size: sizeFamily.size, on: screen, displayKey: dispKey)
-        let frame = NSRect(origin: origin, size: sizeFamily.size)
+        let origin = resolvedOrigin(for: config, index: index, size: sizeFamily.windowSize, on: screen, displayKey: dispKey)
+        let frame = NSRect(origin: origin, size: sizeFamily.windowSize)
 
         let panel = DesktopWidgetPanel(
             contentRect: frame,
@@ -276,8 +300,10 @@ final class WidgetPanelController {
         panel.isFloatingPanel = false
         panel.hidesOnDeactivate = false
         panel.isMovableByWindowBackground = false
+        // Desktop-like: every regular Space, unaffected by Exposé. No canJoinAllApplications, which
+        // would also put it into full-screen app Spaces.
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        panel.level = isEditing ? .floating : Self.desktopLevel
+        panel.level = Self.desktopLevel
 
         let pauseState = PanelPauseState()
 
@@ -295,24 +321,27 @@ final class WidgetPanelController {
                 self.monitor.preferences.updateWidgetSize(id: config.id, displayKey: currentDisp, size: newSize)
                 self.syncPanels()
             },
-            onDoneEditing: { [weak self] in
-                self?.monitor.preferences.isEditingWidgets = false
-            },
             onRemoveWidget: { [weak self] in
                 self?.monitor.preferences.removeWidget(id: config.id)
             },
-            onStartEditing: { [weak self] in
-                self?.monitor.preferences.isEditingWidgets = true
-            },
             onHideWidget: { [weak self] in
                 self?.monitor.preferences.showDesktopWidgets = false
+            },
+            onOpenSettings: { [weak self] in
+                self?.onOpenSettings()
+            },
+            onQuit: {
+                NSApp.terminate(nil)
             }
         )
 
         let hosting = WidgetHostingView(rootView: rootView)
         hosting.sizingOptions = []
-        panel.isEditingEnabled = { [weak self] in
-            self?.monitor.preferences.isEditingWidgets ?? false
+        panel.onDragStarted = { [weak self] in
+            self?.handleDragStarted(widgetId: config.id)
+        }
+        panel.onDragMoved = { [weak self] rawOrigin in
+            self?.handleDragMoved(widgetId: config.id, rawOrigin: rawOrigin)
         }
         panel.onDragFinished = { [weak self] rawOrigin in
             self?.handleDragFinished(widgetId: config.id, rawOrigin: rawOrigin)
@@ -337,11 +366,7 @@ final class WidgetPanelController {
         refreshCoverageStates()
     }
 
-    private func updatePanel(_ panel: DesktopWidgetPanel, config: WidgetInstanceConfig, index: Int, isEditing: Bool) {
-        panel.level = isEditing ? .floating : Self.desktopLevel
-        if isEditing {
-            panel.orderFrontRegardless()
-        }
+    private func updatePanel(_ panel: DesktopWidgetPanel, config: WidgetInstanceConfig, index: Int) {
 
         let screen = screenContaining(point: NSPoint(x: panel.frame.midX, y: panel.frame.midY))
             ?? targetScreen(for: config)
@@ -351,14 +376,9 @@ final class WidgetPanelController {
         entries[config.id]?.displayKey = dispKey
 
         let sizeFamily = config.size(forDisplay: dispKey)
-        let targetOrigin: NSPoint
-        if let saved = config.originsByDisplay[dispKey] {
-            targetOrigin = clampOrigin(NSPoint(x: saved.x, y: saved.y), size: sizeFamily.size, on: screen)
-        } else {
-            targetOrigin = resolvedOrigin(for: config, index: index, size: sizeFamily.size, on: screen, displayKey: dispKey)
-        }
+        let targetOrigin = resolvedOrigin(for: config, index: index, size: sizeFamily.windowSize, on: screen, displayKey: dispKey)
 
-        let targetFrame = NSRect(origin: targetOrigin, size: sizeFamily.size)
+        let targetFrame = NSRect(origin: targetOrigin, size: sizeFamily.windowSize)
         if panel.frame != targetFrame {
             panel.setFrame(targetFrame, display: true, animate: true)
         }
@@ -374,48 +394,146 @@ final class WidgetPanelController {
         }
     }
 
+    // MARK: - Living next to the system widgets
+
+    /// Polls the system widgets' frames: once a second when idle, ten times a second while one is
+    /// being dragged. macOS's own layout doesn't know Hava exists, so Hava makes room itself.
+    private func scheduleSystemWidgetWatch(fast: Bool) {
+        isWatchingFast = fast
+        systemWidgetTimer?.invalidate()
+        systemWidgetTimer = Timer.scheduledTimer(withTimeInterval: fast ? 0.1 : 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.watchSystemWidgets()
+            }
+        }
+    }
+
+    private func watchSystemWidgets() {
+        guard monitor.preferences.showDesktopWidgets, !entries.isEmpty else { return }
+        let frames = WidgetSnapping.systemWidgetFrames()
+        let now = Date()
+        if frames != lastSystemWidgetFrames {
+            let previous = lastSystemWidgetFrames
+            lastSystemWidgetFrames = frames
+            // Every widget moving by the same offset is the desktop sliding (Space swipe, or the
+            // rubber band when swiping past the first/last desktop), not a widget being dragged.
+            if Self.isWholeDesktopShift(from: previous, to: frames) {
+                desktopSlidingUntil = now.addingTimeInterval(0.6)
+            } else if !previous.isEmpty, now >= desktopSlidingUntil {
+                systemWidgetsMovingUntil = now.addingTimeInterval(1.5)
+            }
+        }
+        if now < desktopSlidingUntil { return }
+        let isSystemDragActive = now < systemWidgetsMovingUntil
+        if isSystemDragActive != isWatchingFast {
+            scheduleSystemWidgetWatch(fast: isSystemDragActive)
+        }
+
+        // A Space switch slides every widget window off screen for a moment; don't react to that.
+        let screens = NSScreen.screens.map(\.frame)
+        let isMidSpaceSwitch = frames.contains { frame in !screens.contains { $0.contains(frame) } }
+        if isMidSpaceSwitch { return }
+
+        for (id, entry) in entries where !entry.panel.isDragging {
+            makeRoom(for: id, entry: entry, systemFrames: frames, settled: !isSystemDragActive)
+        }
+    }
+
+    /// True when all (at least two) widgets moved by one common offset between two polls.
+    static func isWholeDesktopShift(from old: [NSRect], to new: [NSRect]) -> Bool {
+        guard old.count >= 2, old.count == new.count, let firstNew = new.first else { return false }
+        func matches(_ a: NSRect, _ b: NSRect) -> Bool {
+            abs(a.minX - b.minX) < 1 && abs(a.minY - b.minY) < 1 && abs(a.width - b.width) < 1 && abs(a.height - b.height) < 1
+        }
+        for candidate in old where abs(candidate.width - firstNew.width) < 1 && abs(candidate.height - firstNew.height) < 1 {
+            let dx = firstNew.minX - candidate.minX
+            let dy = firstNew.minY - candidate.minY
+            guard abs(dx) >= 1 || abs(dy) >= 1 else { continue }
+            let shifted = old.map { $0.offsetBy(dx: dx, dy: dy) }
+            if shifted.allSatisfy({ s in new.contains { matches(s, $0) } }) {
+                return true
+            }
+        }
+        return false
+    }
+
+    // While a system widget is being dragged, macOS takes every window of every other app off
+    // screen (any level or collection behavior; the app itself is not hidden), and puts them back on
+    // drop. There is no public API to opt out, so Hava doesn't fight it; only a real WidgetKit
+    // widget would stay visible.
+
+    /// Steps aside when a system widget covers this widget's home cell, goes back home once the
+    /// cell is free again, and adopts the new cell when the system widget was dropped there.
+    private func makeRoom(for id: UUID, entry: PanelEntry, systemFrames: [NSRect], settled: Bool) {
+        guard let config = monitor.preferences.widgetInstances.first(where: { $0.id == id }),
+              let screen = screenContaining(point: NSPoint(x: entry.panel.frame.midX, y: entry.panel.frame.midY))
+                ?? targetScreen(for: config)
+        else { return }
+        let size = entry.panel.frame.size
+        let others = entries.filter { $0.key != id }.map { $0.value.panel.frame }
+        let home = config.originsByDisplay[entry.displayKey].map { NSPoint(x: $0.x, y: $0.y) } ?? entry.panel.frame.origin
+        let target = WidgetSnapping.landingFrame(rawOrigin: home, size: size, obstacles: systemFrames + others, screen: screen)
+
+        if !entry.panel.frame.equalTo(target) {
+            entry.panel.setFrame(target, display: true, animate: true)
+        }
+        if settled, abs(target.minX - home.x) > 0.5 || abs(target.minY - home.y) > 0.5 {
+            monitor.preferences.updateWidgetOrigin(
+                id: id,
+                displayKey: entry.displayKey,
+                origin: StoredPoint(x: target.minX, y: target.minY)
+            )
+        }
+    }
+
+    private func handleDragStarted(widgetId: UUID) {
+        dragObstacles = obstacleFrames(excluding: widgetId)
+    }
+
+    private func handleDragMoved(widgetId: UUID, rawOrigin: NSPoint) {
+        guard let panel = entries[widgetId]?.panel else { return }
+        let size = panel.frame.size
+        let center = NSPoint(x: rawOrigin.x + size.width / 2, y: rawOrigin.y + size.height / 2)
+        guard let screen = screenContaining(point: center) ?? NSScreen.main else { return }
+        let landing = WidgetSnapping.landingFrame(rawOrigin: rawOrigin, size: size, obstacles: dragObstacles, screen: screen)
+        let radius = WidgetSizeFamily.small.cornerRadius
+        landingPreview.show(frame: landing, cornerRadius: radius, level: Self.desktopLevel)
+        panel.order(.above, relativeTo: 0)
+    }
+
     private func handleDragFinished(widgetId: UUID, rawOrigin: NSPoint) {
+        landingPreview.hide()
         guard let entry = entries[widgetId] else { return }
         let panel = entry.panel
-        let frame = panel.frame
-        let dropCenter = NSPoint(x: rawOrigin.x + frame.width / 2, y: rawOrigin.y + frame.height / 2)
+        let size = panel.frame.size
+        let dropCenter = NSPoint(x: rawOrigin.x + size.width / 2, y: rawOrigin.y + size.height / 2)
         let screen = screenContaining(point: dropCenter) ?? NSScreen.main ?? NSScreen.screens.first
         let dispKey = screen.map(Self.displayKey(for:)) ?? entry.displayKey
 
-        let snapped = snapOrigin(rawOrigin, size: frame.size, on: screen)
-        panel.setFrameOrigin(snapped)
+        let obstacles = dragObstacles.isEmpty ? obstacleFrames(excluding: widgetId) : dragObstacles
+        dragObstacles = []
+        let landing = screen.map {
+            WidgetSnapping.landingFrame(rawOrigin: rawOrigin, size: size, obstacles: obstacles, screen: $0)
+        } ?? NSRect(origin: rawOrigin, size: size)
+        panel.setFrame(landing, display: true, animate: true)
 
         entries[widgetId]?.displayKey = dispKey
         monitor.preferences.updateWidgetOrigin(
             id: widgetId,
             displayKey: dispKey,
-            origin: StoredPoint(x: snapped.x, y: snapped.y)
+            origin: StoredPoint(x: landing.minX, y: landing.minY)
         )
     }
 
-    private func snapOrigin(_ origin: NSPoint, size: CGSize, on screen: NSScreen?) -> NSPoint {
-        guard let screen else { return origin }
-        let visible = screen.visibleFrame
-        let grid: CGFloat = 16
-        let margin: CGFloat = 20
-
-        let relX = origin.x - visible.minX
-        let relY = origin.y - visible.minY
-        let snappedX = visible.minX + (relX / grid).rounded() * grid
-        let snappedY = visible.minY + (relY / grid).rounded() * grid
-
-        var result = NSPoint(x: snappedX, y: snappedY)
-        if abs(result.x - (visible.minX + margin)) < 14 { result.x = visible.minX + margin }
-        if abs((visible.maxX - margin - size.width) - result.x) < 14 { result.x = visible.maxX - margin - size.width }
-        if abs(result.y - (visible.minY + margin)) < 14 { result.y = visible.minY + margin }
-        if abs((visible.maxY - margin - size.height) - result.y) < 14 { result.y = visible.maxY - margin - size.height }
-
-        return clampOrigin(result, size: size, on: screen)
+    /// System desktop widgets plus the other Hava widgets: the frames a widget must not overlap.
+    private func obstacleFrames(excluding widgetId: UUID) -> [NSRect] {
+        let own = entries.filter { $0.key != widgetId }.map { $0.value.panel.frame }
+        return WidgetSnapping.systemWidgetFrames() + own
     }
 
     private func clampOrigin(_ origin: NSPoint, size: CGSize, on screen: NSScreen?) -> NSPoint {
         guard let visible = screen?.visibleFrame else { return origin }
-        let pad: CGFloat = 8
+        let pad: CGFloat = 0
         let minX = visible.minX + pad
         let maxX = max(minX, visible.maxX - size.width - pad)
         let minY = visible.minY + pad
@@ -433,17 +551,21 @@ final class WidgetPanelController {
         on screen: NSScreen?,
         displayKey: String
     ) -> NSPoint {
-        if let saved = config.originsByDisplay[displayKey] {
-            return clampOrigin(NSPoint(x: saved.x, y: saved.y), size: size, on: screen)
-        }
-        guard let visible = screen?.visibleFrame else {
+        guard let screen else {
             return NSPoint(x: 40, y: 40)
         }
-        let margin: CGFloat = 24
-        let yOffset = CGFloat(index) * (WidgetSizeFamily.medium.size.height + 16)
-        let x = visible.maxX - size.width - margin
-        let y = visible.maxY - size.height - margin - yOffset
-        return clampOrigin(NSPoint(x: x, y: y), size: size, on: screen)
+        // Saved spots (including ones from before the grid existed) are re-seated on the grid;
+        // new widgets take the first free cell from the top-right.
+        let visible = screen.visibleFrame
+        let preferred = config.originsByDisplay[displayKey].map { NSPoint(x: $0.x, y: $0.y) }
+            ?? NSPoint(x: visible.maxX - size.width, y: visible.maxY - size.height)
+        let landing = WidgetSnapping.landingFrame(
+            rawOrigin: preferred,
+            size: size,
+            obstacles: obstacleFrames(excluding: config.id),
+            screen: screen
+        )
+        return landing.origin
     }
 
     private func targetScreen(for config: WidgetInstanceConfig) -> NSScreen? {

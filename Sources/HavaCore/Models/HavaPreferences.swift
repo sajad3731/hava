@@ -6,13 +6,30 @@ public enum WidgetSizeFamily: String, Codable, CaseIterable, Sendable {
     case medium
     case large
 
-    /// Standard macOS widget family dimensions (matching macOS desktop widgets).
-    public var size: CGSize {
+    /// Desktop grid cell. Notification Center lays the system desktop widgets out on 180pt cells
+    /// (small = 1×1, medium = 2×1, large = 2×2), each window holding its card plus a margin.
+    public static let gridCell: CGFloat = 180
+
+    /// Transparent margin between a widget window's edge and its card, so neighbouring cards sit
+    /// `2 × cardInset` apart, matching the system widgets.
+    public static let cardInset: CGFloat = 5
+
+    public var gridSpan: (columns: Int, rows: Int) {
         switch self {
-        case .small: CGSize(width: 170, height: 170)
-        case .medium: CGSize(width: 364, height: 170)
-        case .large: CGSize(width: 364, height: 376)
+        case .small: (1, 1)
+        case .medium: (2, 1)
+        case .large: (2, 2)
         }
+    }
+
+    /// Size of the widget window: whole grid cells.
+    public var windowSize: CGSize {
+        CGSize(width: CGFloat(gridSpan.columns) * Self.gridCell, height: CGFloat(gridSpan.rows) * Self.gridCell)
+    }
+
+    /// Size of the visible card inside the window.
+    public var size: CGSize {
+        CGSize(width: windowSize.width - 2 * Self.cardInset, height: windowSize.height - 2 * Self.cardInset)
     }
 
     public var cornerRadius: CGFloat {
@@ -88,6 +105,7 @@ public final class HavaPreferences {
         static let language = "hava.language"
         static let notificationsEnabled = "hava.notificationsEnabled"
         static let showDesktopWidgets = "hava.showDesktopWidgets"
+        static let showMenuBarIcon = "hava.showMenuBarIcon"
         static let widgetInstances = "hava.widgetInstances"
     }
 
@@ -121,11 +139,15 @@ public final class HavaPreferences {
         didSet { defaults.set(showDesktopWidgets, forKey: Keys.showDesktopWidgets) }
     }
 
+    /// Off by default: the desktop widget is the app's main surface.
+    public var showMenuBarIcon: Bool {
+        didSet { defaults.set(showMenuBarIcon, forKey: Keys.showMenuBarIcon) }
+    }
+
     public var widgetInstances: [WidgetInstanceConfig] {
         didSet { persistWidgets() }
     }
 
-    public var isEditingWidgets: Bool = false
     public var debugPreviewBand: AQIBand? = nil
 
     public var manualCity: City? {
@@ -157,6 +179,8 @@ public final class HavaPreferences {
         } else {
             self.showDesktopWidgets = defaults.bool(forKey: Keys.showDesktopWidgets)
         }
+
+        self.showMenuBarIcon = defaults.bool(forKey: Keys.showMenuBarIcon)
 
         if let data = defaults.data(forKey: Keys.widgetInstances),
            let decoded = try? JSONDecoder().decode([WidgetInstanceConfig].self, from: data),

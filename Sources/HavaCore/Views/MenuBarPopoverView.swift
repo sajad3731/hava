@@ -4,7 +4,6 @@ public struct MenuBarPopoverView: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.colorScheme) private var colorScheme
     @Bindable public var monitor: AirQualityMonitor
-    public let onToggleEditWidget: () -> Void
     public let onToggleDesktopWidget: () -> Void
     public let onQuit: () -> Void
 
@@ -12,12 +11,10 @@ public struct MenuBarPopoverView: View {
 
     public init(
         monitor: AirQualityMonitor,
-        onToggleEditWidget: @escaping () -> Void = {},
         onToggleDesktopWidget: @escaping () -> Void = {},
         onQuit: @escaping () -> Void = {}
     ) {
         self.monitor = monitor
-        self.onToggleEditWidget = onToggleEditWidget
         self.onToggleDesktopWidget = onToggleDesktopWidget
         self.onQuit = onQuit
     }
@@ -37,7 +34,6 @@ public struct MenuBarPopoverView: View {
                 state: activeState,
                 sizeFamily: .large,
                 language: lang,
-                isEditing: false,
                 onPickCity: { showCityPicker = true },
                 onRetry: { Task { await monitor.refreshNow() } }
             )
@@ -58,12 +54,6 @@ public struct MenuBarPopoverView: View {
 
                 Spacer()
 
-                Button {
-                    onToggleEditWidget()
-                } label: {
-                    Image(systemName: monitor.preferences.isEditingWidgets ? "checkmark.circle.fill" : "arrow.up.and.down.and.arrow.left.and.right")
-                }
-                .help(HavaStrings.string(monitor.preferences.isEditingWidgets ? "menu.done_editing" : "menu.edit_widget", language: lang))
 
                 Button {
                     NSApp.activate(ignoringOtherApps: true)

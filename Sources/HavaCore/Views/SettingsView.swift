@@ -201,13 +201,10 @@ public struct SettingsView: View {
                 )
 
                 Toggle(
-                    HavaStrings.string("settings.edit_mode", language: lang),
+                    HavaStrings.string("settings.show_menu_bar_icon", language: lang),
                     isOn: Binding(
-                        get: { prefs.isEditingWidgets },
-                        set: {
-                            prefs.isEditingWidgets = $0
-                            onWidgetsChanged()
-                        }
+                        get: { prefs.showMenuBarIcon },
+                        set: { prefs.showMenuBarIcon = $0 }
                     )
                 )
 

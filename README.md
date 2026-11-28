@@ -14,7 +14,7 @@ See [docs/design.md](docs/design.md) for previews across all widget sizes, light
 
 - **Desktop Widget Panel (`NSPanel`)**: Borderless, non-activating desktop-level panel (above wallpaper/desktop icons, below normal windows) across all Spaces, excluded from Mission Control and Dock (`LSUIElement`).
   - Supports **Small** (`170×170`), **Medium** (`364×170`), and **Large** (`364×376`) macOS widget proportions.
-  - Locked by default; **Edit Widget** mode enables drag-and-drop with 16pt grid snapping and per-display position and size persistence, plus multiple city widget instances.
+  - Drag it anywhere at any time, like the system desktop widgets: it lands on the same 180pt grid as the macOS widgets, lines up next to them and the other Hava widgets, never overlaps them, and shows where it will land while you drag. Position and size are saved per display. Right-click for size, city, refresh, remove, hide, Settings and Quit. Supports multiple city widget instances.
 - **Menu Bar Extra**: Displays a colored band indicator dot and current AQI number; clicking opens a popover with the large layout, refresh, city picker, edit toggle, and Settings.
 - **macOS 26 Visual Design**:
   - Liquid Glass surface (`.glassEffect()`) with band-tinted `MeshGradient` backdrop and WCAG AA text contrast across all 6 US EPA AQI bands.
@@ -58,7 +58,9 @@ open ~/Applications/Hava.app
 
 **Persian font:** the Persian UI uses IRANYekanX FaNum (Persian digit shapes built in). It is a proprietary font, so it is not in this repo: `build.sh` copies seven weights plus `FontLicense.txt` from a local licensed copy into `Contents/Resources/Fonts` (registered through `ATSApplicationFontsPath`). The default source is `~/Projects/OTHERS/FONTS/IRANYekanX(Pro)/Farsi numerals`; override it with `HAVA_PERSIAN_FONT_DIR`. Without it, Persian falls back to the system font.
 
-**Moving the widget:** right-click it and choose *Move or Resize Desktop Widget* (or use the move button in the menu bar popover, or the Settings toggle), drag it anywhere below its top toolbar, then click ✓.
+**Moving and resizing:** drag the widget to move it, at any time. Right-click it to change its size (Small, Medium, Large), pick a city, refresh, remove an extra widget, hide it, open Settings or quit.
+
+**Menu bar icon:** hidden by default; turn it on in Settings → Widgets. If the widget is hidden too, launch Hava again (Finder or Spotlight) to bring it back and open Settings.
 
 ### Live CLI check
 

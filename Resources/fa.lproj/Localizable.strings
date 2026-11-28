@@ -22,8 +22,6 @@
 "aqi.pollutants" = "آلاینده‌ها";
 
 "menu.settings" = "تنظیمات…";
-"menu.edit_widget" = "جابه‌جایی یا تغییر اندازه ویجت";
-"menu.done_editing" = "پایان ویرایش";
 "menu.show_widget" = "نمایش ویجت دسکتاپ";
 "menu.hide_widget" = "مخفی‌کردن ویجت دسکتاپ";
 "menu.quit" = "خروج از هوا";
@@ -64,7 +62,6 @@
 "settings.add_widget" = "افزودن ویجت شهر دیگر";
 "settings.remove_widget" = "حذف";
 "settings.reset_position" = "بازنشانی جایگاه";
-"settings.edit_mode" = "ویرایش ویجت‌های دسکتاپ (جابه‌جایی و اندازه)";
 
 "picker.title" = "انتخاب شهر";
 "picker.search" = "جستجوی شهرهای ایران یا جهان…";
@@ -76,5 +73,6 @@
 "notify.unhealthy_body" = "شاخص کیفیت هوا به %@ (%@) رسید. فعالیت طولانی در فضای باز را محدود کنید.";
 "notify.improved_title" = "بهبود کیفیت هوا: %@";
 "notify.improved_body" = "شاخص کیفیت هوا به %@ (%@) بهبود یافت.";
-"edit.drag_hint" = "برای جابه‌جایی بکشید";
 "status.time_unknown" = "زمان به‌روزرسانی نامشخص";
+"menu.remove_widget" = "حذف ویجت";
+"settings.show_menu_bar_icon" = "نمایش نماد در نوار منو";

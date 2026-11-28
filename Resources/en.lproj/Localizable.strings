@@ -22,8 +22,6 @@
 "aqi.pollutants" = "Pollutants";
 
 "menu.settings" = "Settings…";
-"menu.edit_widget" = "Move or Resize Desktop Widget";
-"menu.done_editing" = "Done Editing";
 "menu.show_widget" = "Show Desktop Widget";
 "menu.hide_widget" = "Hide Desktop Widget";
 "menu.quit" = "Quit Hava";
@@ -64,7 +62,6 @@
 "settings.add_widget" = "Add Extra City Widget";
 "settings.remove_widget" = "Remove";
 "settings.reset_position" = "Reset Position";
-"settings.edit_mode" = "Edit Desktop Widgets (Drag & Resize)";
 
 "picker.title" = "Select City";
 "picker.search" = "Search Iranian or world cities…";
@@ -76,5 +73,6 @@
 "notify.unhealthy_body" = "AQI reached %@ (%@). Limit prolonged outdoor exertion.";
 "notify.improved_title" = "Air Quality Improved: %@";
 "notify.improved_body" = "AQI improved to %@ (%@).";
-"edit.drag_hint" = "Drag to move";
 "status.time_unknown" = "Update time unknown";
+"menu.remove_widget" = "Remove Widget";
+"settings.show_menu_bar_icon" = "Show Icon in Menu Bar";
