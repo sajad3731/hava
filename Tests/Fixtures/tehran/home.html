@@ -1,0 +1,1437 @@
+
+
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta http-equiv="X-UA-Compatible" content="IE=edge" /><title>
+	کنترل کیفیت هوا
+</title><meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport" /><link rel="shortcut icon" type="image/png" href="/LTE/dist/img/logo/logo-right-green.png" /><link rel="stylesheet" href="/LTE/bootstrap/css/bootstrap.min.css" /><link rel="stylesheet" href="/LTE/dist/css/font/font-awesome.min.css" /><link rel="stylesheet" href="/LTE/dist/css/font/ionicons.min.css" /><link rel="stylesheet" href="/LTE/plugins/jvectormap/jquery-jvectormap-1.2.2.css" /><link rel="stylesheet" href="/LTE/dist/css/adminLTE-rtl.css" /><link rel="stylesheet" href="/LTE/dist/css/skins/_all-skins.min.css" /><link rel="stylesheet" href="/LTE/bootstrap/css/bootstrap-rtl.css" /><link rel="stylesheet" href="/LTE-left/dist/css/air.css" /><link rel="stylesheet" href="/LTE/dist/css/ui.datepicker.css" />
+
+    <script src="/LTE/plugins/jQuery/jquery-3.7.1.min.js"></script>
+    <link href="https://map.tehran.ir/static/core/v3/css/core.min.css" rel="stylesheet" type="text/css" />
+    <script src="/Scripts/polyfill.min.js"></script>
+    <script src="/Scripts/proj4.js"></script>
+    <script src="https://map.tehran.ir/static/core/v3/js/core.min.js" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $.browser = {};
+        (function () {
+            jQuery.browser.msie = false;
+            jQuery.browser.version = 0;
+            if (navigator.userAgent.match(/MSIE ([0-9]+)\./)) {
+                jQuery.browser.msie = true;
+                jQuery.browser.version = RegExp.$1;
+            }
+        })();
+
+        function GetCookieValue(check_name) {
+            var a_all_cookies = document.cookie.split(';');
+            var a_temp_cookie = '';
+            var cookie_name = '';
+            var cookie_value = '';
+            var b_cookie_found = false;
+
+            for (i = 0; i < a_all_cookies.length; i++) {
+                a_temp_cookie = a_all_cookies[i].split('=');
+                cookie_name = a_temp_cookie[0].replace(/^\s+|\s+$/g, '');
+                if (cookie_name == check_name) {
+                    b_cookie_found = true;
+                    if (a_temp_cookie.length > 1) {
+                        cookie_value = unescape(a_temp_cookie[1].replace(/^\s+|\s+$/g, ''));
+                    }
+                    return cookie_value;
+                    break;
+                }
+                a_temp_cookie = null;
+                cookie_name = '';
+            }
+            if (!b_cookie_found) {
+                return '';
+            }
+        }
+    </script>
+    
+    <link href="/LTE/leaflet.css" rel="stylesheet" />    
+    <style type="text/css">
+        .SelectedAQI {
+            opacity: 1 !important;
+            display: table-row;
+        }
+    </style>
+    <style type="text/css">
+        .header-center {
+            text-align: center;
+        }
+    </style>
+    <link href="../LTE/OpenStreetMap.css" rel="stylesheet" />
+</head>
+<body class="hold-transition skin-blue layout-top-nav">
+
+    <form method="post" action="./home.aspx" id="form1">
+<input type="hidden" name="culture" id="culture" value="fa-IR" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="G/TCQJYFUEEkklJTXjOhjWMEVLiaYA7zvsA6M0QYdFoWFkQY4Sl8uc7UN9Btz2ZifxVFY6HPgEMA6dq7w4PbdY0YOViyLVO8WOyrvcyLAR7NR45PkGo5b0EIZMR5ECu9URUd3lyxghBuV5vRH1COUw==" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="9F22CBDD" />
+<input type="hidden" name="__PREVIOUSPAGE" id="__PREVIOUSPAGE" value="GLJtpiTFpSrL_-iT32PWSNHq7y4AiFUV01iXaYuhjj1k06f2O766MU93M5C7VDYqL1M1Da938tODbipwZepYDg2" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="quAZtKzGwL/9aJ+eSTMYdqOZjY3epn3l5jChRaHeDpm2BpfA6qKLb0uplOhEgdEFWf8DSy48slFiMi5jdLHlPgQoJ4jvBeuiSZd3kcwDaFe2W+BPKTeyzcgKQzZziNfy3ITzxF7l9Od36eho7I65q2TOyFYYxy4va1RecV6gznr5Of3XYPg97dtgq+q6er7JJ4346hcVqpZp5D85+vWszHa8WlVpgzK50nOS/rh4Ixk=" />
+         <input type="hidden" name="ctl00$csrfTokenField" id="csrfTokenField" value="AwhxBATUQvfeMMkJtdqd6QvvIvAIitQhKhmVtNEmfzM=" />
+        <div class="app-wrapper">
+            <header class="main-header">
+                
+                
+
+
+<style>
+    /*.content, .container {
+        min-height: unset;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }*/
+
+    /* Hide the images by default */
+    .mySlides {
+        display: none;
+    }
+
+    /* Next & previous buttons */
+    .prev, .next {
+        cursor: pointer;
+        position: absolute;
+        top: 50%;
+        width: auto;
+        margin-top: -22px;
+        padding: 16px;
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+        transition: 0.6s ease;
+        border-radius: 3px 0 0 3px;
+        user-select: none;
+    }
+
+    /* Position the "next button" to the right */
+    
+      .next {
+        left: 0;
+        border-radius: 0 3px 3px 0;
+    }
+   
+
+    /* On hover, add a black background color with a little bit see-through */
+    .prev:hover, .next:hover {
+        background-color: rgba(0,0,0,0.8);
+    }
+
+    /* Caption text */
+    /*.text {
+        color: #f2f2f2;
+        font-size: 15px;
+        padding: 8px 12px;
+        position: absolute;
+        bottom: 8px;
+        width: 100%;
+        text-align: center;
+    }*/
+
+    /* Number text (1/3 etc) */
+    /*.numbertext {
+        color: #f2f2f2;
+        font-size: 12px;
+        padding: 8px 12px;
+        position: absolute;
+        top: 0;
+    }*/
+
+    /* The dots/bullets/indicators */
+    .dot {
+        cursor: pointer;
+        height: 15px;
+        width: 15px;
+        margin: 0 2px;
+        background-color: #717171;
+        border-radius: 50%;
+        display: inline-block;
+        transition: background-color 0.6s ease;
+    }
+
+    .active-dot, .dot:hover {
+        background-color: #bbb;
+    }
+
+    /* Fading animation */
+    .fade-slide {
+        animation-name: fadeImage;
+        animation-duration: 1s;
+    }
+
+    @keyframes fadeImage {
+        from {opacity: .4}
+        to {opacity: 1}
+    }
+</style>
+
+<div id="mainSlider_sliderContainer" class="slideshow-container" Width="100%" style="position: relative;">
+    <!-- Full-width images with number and caption text -->
+    
+            <div class="mySlides fade-slide">
+                
+                <img src=/Images/Header/Cam2_14050907123000_fa.jpg style="width:100%">
+                
+            </div>
+        
+
+    <!-- Next and previous buttons -->
+    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+</div>
+<div class="slideshow-dots" style="text-align:center; position:inherit; top:-20px; width:100%; height:0;" id="sliderDots" >
+    
+            <span class="dot" onclick="currentSlide(0 + 1)"></span>
+        
+</div>
+
+<script type="text/javascript">
+    let slideIndex = 1;
+    let sliderTimeout;
+    $(document).ready(function () {
+        showSlides();
+
+        //$('.main-sidebar').css('padding-top', '328px');
+        $(window).ready(function () {
+            setTimeout(() => {
+                //width = 397, 3 lines
+                //width = 357, 4 lines
+                //var dw = $(document).width();
+                var w = $(window).width();
+                //console.log(dw, w);
+                var mh = 50;
+                if (w <= 405) mh = 100;
+                if (w <= 357) mh = 150;
+                if (w <= 227) mh = 200;
+                var sh = $("#mainSlider_sliderContainer").height();
+                //if (sh > 100) {
+                //    document.getElementById("mainSlider_sliderContainer").style.disply = "none";
+                //    clearTimeout(sliderTimeout);
+                //    sh = 0;
+                //}
+                var h = sh + mh;
+                $('.main-sidebar').css('padding-top', h.toString() + 'px');
+            }, 500);
+        });
+        
+
+        $(window).resize(function () {
+            //var dw = $(document).width();
+            var w = $(window).width();
+            //console.log(dw, w);
+            var mh = 50;
+            if (w <= 405) mh = 100;
+            if (w <= 357) mh = 150;
+            if (w <= 227) mh = 200;
+
+            var h = $("#mainSlider_sliderContainer").height() + mh;
+            $('.main-sidebar').css('padding-top', h.toString() + 'px');
+        });
+
+        $('#mainSlider_sliderContainer').mouseenter(function () {
+            //console.log("in");
+            clearTimeout(sliderTimeout);
+        });
+
+        $('#mainSlider_sliderContainer').mouseleave(function () {
+            //console.log("out");
+            clearTimeout(sliderTimeout);
+            showSlides();
+        });
+    });
+
+    // Next/previous controls
+    function plusSlides(n) {
+        slideIndex += n;
+        clearTimeout(sliderTimeout);
+        showSlides();
+    }
+
+    // Thumbnail image controls
+    function currentSlide(n) {
+        slideIndex = n;
+        clearTimeout(sliderTimeout);
+        showSlides();
+    }
+
+    function showSlides() {
+        let i;
+        let slides = document.getElementsByClassName("mySlides");
+        //console.log(slides);
+
+        if (slides.length > 0) {
+            //console.log(document.getElementsByClassName("slideshow-container"));
+            //console.log(document.getElementsByClassName("slideshow-dots"));
+
+            document.getElementsByClassName("slideshow-container")[0].style.display = "block";
+            document.getElementsByClassName("slideshow-dots")[0].style.display = "block";
+
+            let dots = document.getElementsByClassName("dot");
+            if (slideIndex > slides.length) { slideIndex = 1 }
+            if (slideIndex < 1) { slideIndex = slides.length }
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            for (i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active-dot", "");
+            }
+            //console.log(slideIndex);
+            slides[slideIndex - 1].style.display = "block";
+            dots[slideIndex - 1].className += " active-dot";
+        }
+        else {
+            document.getElementsByClassName("slideshow-container")[0].style.display = "none";
+            document.getElementsByClassName("slideshow-dots")[0].style.display = "none";
+        }
+
+        sliderTimeout = setTimeout(() => {
+            slideIndex++;
+            showSlides();
+        }, 5000);
+    }
+</script>
+
+
+                <nav class="app-header navbar navbar-expand skin-blue">
+                    <div class="container">
+                        <div class="navbar-header">
+                            <a href="http://air.tehran.ir" class="navbar-brand"><b>شرکت کنترل کیفیت هوا</b></a>
+                            <button type="button" class="navbar-toggle collapsed" data-bs-toggle="collapse" data-target="#navbar-collapse">
+                                <i class="fa fa-bars"></i>
+                            </button>
+                        </div>
+                        <div class="collapse navbar-collapse pull-right" id="navbar-collapse" style="margin-right: 5px">
+                            <ul class="nav navbar-nav">
+                                <li><a class="active"href="/home/home.aspx">خانه </a></li><li class="nav-item dropdown"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">اطلاعات روزانه</a> <ul class="dropdown-menu" role="menu"><li><a href="/home/OnlineAQI.aspx">شاخص آنلاین</a></li><li><a href="/home/AQITable.aspx">جدول شاخص روزانه</a></li><li><a href="/home/AQI.aspx">شاخص 24 ساعت گذشته</a></li>  </ul></li><li class="nav-item dropdown"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">آرشیو</a> <ul class="dropdown-menu" role="menu"><li><a href="/home/DaiyAQIArchive.aspx">آرشیو گزارشات روزانه</a></li><li><a href="/home/DataArchive.aspx">آرشیو غلظت آلاینده ها</a></li><li><a href="/home/AQIArchive.aspx">آرشیو شاخص کیفیت هوا</a></li><li><a href="/home/AirQuality.aspx">نمودارهای شاخص کیفیت هوا</a></li><li><a href="/home/stationInfo.aspx">اطلاعات ایستگاه ها</a></li><li><a href="/archive/request.aspx">درخواست آرشیو داده</a></li>  </ul></li><li class="nav-item dropdown"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">تماس با ما</a> <ul class="dropdown-menu" role="menu"><li><a href="/home/ContactUs.aspx">تماس با ما</a></li><li><a href="/home/Feedback.aspx">نظرات و پیشنهادات</a></li>  </ul></li>
+                            </ul>
+                        </div>
+
+
+                        <div class="navbar-custom-menu">
+                            <ul class="nav navbar-nav">
+                                <li class="nav-item dropdown messages-menu">
+                                    <span id="lblDate" class="btn" style="font-size: 8pt; margin-top: 10px; color: white">شنبه 1405/09/07</span>
+                                    <span id="lblLocation" class="btn" style="font-size: 8pt; margin-top: 10px; color: white">زمان به وقت تهران</span>
+                                </li>
+
+                                <li class="nav-item dropdown messages-menu">
+                                    <input type="button" name="ctl00$lbtnCulture" value="En" onclick="javascript:__doPostBack(&#39;ctl00$lbtnCulture&#39;,&#39;&#39;)" id="lbtnCulture" class="btn btn-info" style="font-size: 8pt; margin-top: 10px;" />
+                                </li>
+                                <li class="nav-item dropdown user user-menu">
+                                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
+                                        <img id="UserImage1" class="user-image" alt="User Image" src="/Images/guest.png" />
+                                        <span id="lblUsername1" class="hidden-xs">کاربر مهمان</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li class="user-header">
+                                            <img id="UserImage2" class="img-circle" alt="User Image" src="/Images/guest.png" />
+                                            <p>
+                                                <span id="lblUsername2">کاربر مهمان</span>
+                                                <small>
+                                                    <span id="lblMemberDate"></span></small>
+                                            </p>
+                                        </li>
+
+                                        <li class="user-footer">
+                                            <div class="pull-left">
+                                                <a id="lnkLogin" tabindex="100" OnClick="lbtnClick_Click" class="btn btn-default btn-flat" href="/UserMgm/Login.aspx">ورود</a>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="container">
+                    <section class="content-header">
+                        <div class="row">
+                            <div class="pull-right">
+                                <h4 id="PageTitleHeader"><i class="fa fa-home"></i> <span class="pagetitleheader">خانه </span></h4>
+                            </div>
+                            <div class="pull-left">
+                                <h4>
+                                    <a href="http://air.tehran.ir" style="padding: 5px"><i class="fa fa-internet-explorer"></i><span class="pagetitleheader">سایت شرکت کنترل کیفیت هوا </span></a>
+                                    <a href="http://noise.tehran.ir/" style="padding: 5px"><i class="fa fa-microphone"></i><span class="pagetitleheader">سامانه برخط آلودگی صدا  </span></a>
+                                </h4>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="content">
+                        
+
+    <div class="row homeheader">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label6">شاخص 24 ساعت گذشته</span></h3>
+                </div>
+                <div class="box-body aqi-box">
+                    <span id="ContentPlaceHolder1_lblAqi24hBoxInfo" class="info-box-icon bg-orange SelectedAQI">
+                        <img id="ContentPlaceHolder1_imgAqi24" src="../LTE/dist/img/aqi/aqi3.png" />
+                    </span>
+                    <div class="info-box-content">
+                        <span id="ContentPlaceHolder1_lblAqi24h" class="info-box-number aqival">101</span>
+                        <span id="ContentPlaceHolder1_lblAqi24hDesc" class="info-box-number aqidesc">ناسالم <br/><small>برای گروه‌های حساس</small> <br /> آلاینده: PM2.5</span>
+                    </div>
+                </div>
+                <div class="box-footer ">
+                    <div class="pull-left">
+                        <span id="ContentPlaceHolder1_Label2" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#AQI24H">توضیحات</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label4">شاخص هم اکنون</span></h3>
+                </div>
+                <div class="box-body aqi-box">
+
+                    <span id="ContentPlaceHolder1_lblAqi3hBoxInfo23" class="info-box-icon bg-yellow SelectedAQI">
+                        <img id="ContentPlaceHolder1_imgAqi3" src="../LTE/dist/img/aqi/aqi2.png" />
+                    </span>
+
+                    <div class="info-box-content">
+                        <span id="ContentPlaceHolder1_lblAqi3h" class="info-box-number aqival">98</span>
+                        <span id="ContentPlaceHolder1_lblAqi3hDesc" class="info-box-number aqidesc">قابل قبول <br /> آلاینده: PM2.5</span>
+                    </div>
+                </div>
+                <div class="box-footer ">
+                    <div class="pull-left">
+                        <span id="ContentPlaceHolder1_Label3" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#AQI3H">توضیحات</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_lblcalenderTitle"> روز شمار شاخص آلودگی تا امروز 1405/09/07</span></h3>
+                </div>
+                <div id="ContentPlaceHolder1_CountDay" class="box-body aqi-box">
+                    <img id="ContentPlaceHolder1_ImgCal1" src="/GetImage.aspx?culture=fa&amp;i=1&amp;days=13" style="width: 85px; height: 90px" />
+                    <img id="ContentPlaceHolder1_ImgCal2" src="/GetImage.aspx?culture=fa&amp;i=2&amp;days=197" style="width: 85px; height: 90px" />
+                    <img id="ContentPlaceHolder1_ImgCal3" src="/GetImage.aspx?culture=fa&amp;i=3&amp;days=39" style="width: 85px; height: 90px" />
+                    <img id="ContentPlaceHolder1_ImgCal4" src="/GetImage.aspx?culture=fa&amp;i=4&amp;days=4" style="width: 85px; height: 90px" />
+                    <img id="ContentPlaceHolder1_ImgCal5" src="/GetImage.aspx?culture=fa&amp;i=5&amp;days=0" style="width: 85px; height: 90px" />
+                    <img id="ContentPlaceHolder1_ImgCal6" src="/GetImage.aspx?culture=fa&amp;i=6&amp;days=0" style="width: 85px; height: 90px" />
+                </div>
+                <div class="box-footer ">
+                    <div class="pull-left">
+                        <a id="ContentPlaceHolder1_LinkButton2" class="btn btn-info" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ContentPlaceHolder1$LinkButton2&quot;, &quot;&quot;, false, &quot;&quot;, &quot;AQIArchive.aspx&quot;, false, true))">اطلاعات بیشتر ...</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label7">شاخص (AQI) در 48 ساعت گذشته</span></h3>
+                </div>
+                <div class="box-body aqi-box">
+                    <div id='chartAQI_container'></div><script type='text/javascript'>
+var chartAQI;
+$(document).ready(function() {
+	chartAQI = new Highcharts.Chart({
+		chart: { renderTo:'chartAQI_container', height: 90, zoomType: 'x' }, 
+		credits: { enabled: false }, 
+		legend: { align: 'left', enabled: false, floating: false, layout: 'vertical', useHTML: true, verticalAlign: 'top', x: -5, y: 100 }, 
+		plotOptions: { area: { dataLabels: { enabled: false }, lineWidth: 1, marker: { enabled: false, radius: 2, states: { hover: { enabled: true } }, symbol: 'circle' }, shadow: false, states: { hover: { lineWidth: 1 } } }, areaspline: { fillOpacity: 0.5, lineWidth: 1, marker: { enabled: false }, shadow: false, states: { hover: { lineWidth: 1 } } }, column: { borderWidth: 0.2, dataLabels: { enabled: false }, groupPadding: 1, pointPadding: 1, shadow: false }, line: { dataLabels: { enabled: false } }, scatter: { dataLabels: { enabled: false }, marker: { radius: 5, states: { hover: { enabled: true } } }, states: { hover: { marker: { enabled: false } } }, tooltip: { pointFormat: '<b>{point.x}:</b><br/><b>{point.y}</b>' } }, series: { cursor: 'pointer', point: { events: { click: eventClick48hr } } }, spline: { dataLabels: { enabled: false }, lineWidth: 2, marker: { enabled: false }, states: { hover: { lineWidth: 3 } } } }, 
+		title: { text: '' }, 
+		tooltip: { formatter: function() { return getpdatetime(this.x) + '<br/> شاخص :'+ this.y;}, shared: false, style: { fontFamily:'Vazir',fontWeight: 'bold' , fontSize:'10pt' }, useHTML: true }, 
+		xAxis: { gridLineWidth: 0, labels: { enabled: true, formatter: function() { return getpdate(this.value) ;}, style: { fontFamily:'Vazir', fontSize:'7pt' } }, plotLines: [{ color: 'lightgray', value: 1795715146807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795736746807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795758346807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795779946807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795801546807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795823146807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795844746807.13, width: 1, zIndex: 1000 }, { color: 'lightgray', value: 1795866346807.13, width: 1, zIndex: 1000 }], tickColor: 'lightgray', type: 'datetime' }, 
+		yAxis: [{ allowDecimals: false, gridLineColor: 'lightgray', gridLineWidth: 1, labels: { enabled: true, style: { fontFamily:'Vazir' } }, min: 0, opposite: false, showEmpty: false, title: { text: '' } }], 
+		series: [{ data: [{ y: 80, color: 'Gold', x: Date.parse('11/26/2026 15:30:00') }, { y: 73, color: 'Gold', x: Date.parse('11/26/2026 16:30:00') }, { y: 65, color: 'Gold', x: Date.parse('11/26/2026 17:30:00') }, { y: 58, color: 'Gold', x: Date.parse('11/26/2026 18:30:00') }, { y: 55, color: 'Gold', x: Date.parse('11/26/2026 19:30:00') }, { y: 56, color: 'Gold', x: Date.parse('11/26/2026 20:30:00') }, { y: 58, color: 'Gold', x: Date.parse('11/26/2026 21:30:00') }, { y: 62, color: 'Gold', x: Date.parse('11/26/2026 22:30:00') }, { y: 71, color: 'Gold', x: Date.parse('11/26/2026 23:30:00') }, { y: 77, color: 'Gold', x: Date.parse('11/27/2026 00:30:00') }, { y: 84, color: 'Gold', x: Date.parse('11/27/2026 01:30:00') }, { y: 90, color: 'Gold', x: Date.parse('11/27/2026 02:30:00') }, { y: 93, color: 'Gold', x: Date.parse('11/27/2026 03:30:00') }, { y: 95, color: 'Gold', x: Date.parse('11/27/2026 04:30:00') }, { y: 99, color: 'Gold', x: Date.parse('11/27/2026 05:30:00') }, { y: 108, color: 'DarkOrange', x: Date.parse('11/27/2026 06:30:00') }, { y: 110, color: 'DarkOrange', x: Date.parse('11/27/2026 07:30:00') }, { y: 103, color: 'DarkOrange', x: Date.parse('11/27/2026 08:30:00') }, { y: 94, color: 'Gold', x: Date.parse('11/27/2026 09:30:00') }, { y: 84, color: 'Gold', x: Date.parse('11/27/2026 10:30:00') }, { y: 81, color: 'Gold', x: Date.parse('11/27/2026 11:30:00') }, { y: 83, color: 'Gold', x: Date.parse('11/27/2026 12:30:00') }, { y: 83, color: 'Gold', x: Date.parse('11/27/2026 13:30:00') }, { y: 82, color: 'Gold', x: Date.parse('11/27/2026 14:30:00') }, { y: 79, color: 'Gold', x: Date.parse('11/27/2026 15:30:00') }, { y: 74, color: 'Gold', x: Date.parse('11/27/2026 16:30:00') }, { y: 74, color: 'Gold', x: Date.parse('11/27/2026 17:30:00') }, { y: 75, color: 'Gold', x: Date.parse('11/27/2026 18:30:00') }, { y: 81, color: 'Gold', x: Date.parse('11/27/2026 19:30:00') }, { y: 89, color: 'Gold', x: Date.parse('11/27/2026 20:30:00') }, { y: 99, color: 'Gold', x: Date.parse('11/27/2026 21:30:00') }, { y: 102, color: 'DarkOrange', x: Date.parse('11/27/2026 22:30:00') }, { y: 106, color: 'DarkOrange', x: Date.parse('11/27/2026 23:30:00') }, { y: 109, color: 'DarkOrange', x: Date.parse('11/28/2026 00:30:00') }, { y: 113, color: 'DarkOrange', x: Date.parse('11/28/2026 01:30:00') }, { y: 115, color: 'DarkOrange', x: Date.parse('11/28/2026 02:30:00') }, { y: 115, color: 'DarkOrange', x: Date.parse('11/28/2026 03:30:00') }, { y: 115, color: 'DarkOrange', x: Date.parse('11/28/2026 04:30:00') }, { y: 115, color: 'DarkOrange', x: Date.parse('11/28/2026 05:30:00') }, { y: 113, color: 'DarkOrange', x: Date.parse('11/28/2026 06:30:00') }, { y: 112, color: 'DarkOrange', x: Date.parse('11/28/2026 07:30:00') }, { y: 109, color: 'DarkOrange', x: Date.parse('11/28/2026 08:30:00') }, { y: 105, color: 'DarkOrange', x: Date.parse('11/28/2026 09:30:00') }, { y: 100, color: 'Gold', x: Date.parse('11/28/2026 10:30:00') }, { y: 100, color: 'Gold', x: Date.parse('11/28/2026 11:30:00') }, { y: 101, color: 'DarkOrange', x: Date.parse('11/28/2026 12:30:00') }, { y: 102, color: 'DarkOrange', x: Date.parse('11/28/2026 13:30:00') }, { y: 99, color: 'Gold', x: Date.parse('11/28/2026 14:30:00') }, { y: 98, color: 'Gold', x: Date.parse('11/28/2026 15:30:00') }], name: 'AQI', type: 'column', yAxis: 0 }]
+	});
+});
+</script>
+
+
+                </div>
+                <div class="box-footer ">
+                    <div class="pull-left">
+                        <a id="ContentPlaceHolder1_lblMoreInfo1" class="btn btn-info" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ContentPlaceHolder1$lblMoreInfo1&quot;, &quot;&quot;, false, &quot;&quot;, &quot;OnlineAQI.aspx&quot;, false, true))">اطلاعات بیشتر ...</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="col-md-12">
+                <span id="ContentPlaceHolder1_Label5" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#Guide">راهنمای شاخص</span>
+
+                <span id="ContentPlaceHolder1_Label1" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#GuideMedical">توصیه های بهداشتی</span>
+
+                <span id="ContentPlaceHolder1_Label27" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#GuideHealth">اثرات بهداشتی</span>
+            </div>
+              
+        </div>
+        <div class="col-md-6">
+            <div class="col-md-12 box-body" style="background-color: white; margin-top: 8px">                
+                <span style="color:red; font-weight:bold; font-size: 14px;">در صورت عدم مشاهده نقشه کوکی های مرورگر خود را پاک نمایید (Ctrl + Shift + Del) </span>
+            </div>
+
+            
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-xs-12 col-md-6">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label16">نقشه شاخص کیفیت هوای امروز</span>
+                        <span id="ContentPlaceHolder1_lblToday"></span>
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div id="Iframe-TodayAQI-Map" style="height: 400px">
+                        <div class="wrapper-maps">
+                            <div class="wrapper-map" id="TodayMap">
+                                <span id="ContentPlaceHolder1_date_today" hidden="hidden">20261128</span>
+                                <div class="map-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="box-footer" style="padding-bottom: 0px; padding-top: 20px;">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <img src="../Images/temp.png" style="height: 60px;" />
+                                </div>
+                                <div class="col-sm-9">
+                                    <div class="col-sm-12 col-xs-12">
+                                        <div class="description-block">
+                                            <h3 class="box-title">
+                                                <span id="ContentPlaceHolder1_lblCurrentTemp"></span>
+                                            </h3>
+                                            <span class="box-title">
+                                                <span id="ContentPlaceHolder1_Label22">دما</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3 col-xs-3" style="margin: 0; padding: 0">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <img src="../Images/winds.png" style="height: 60px;" />
+                                </div>
+                                <div class="col-sm-9">
+
+                                    <div class="description-block">
+                                        <h3 class="box-title">
+                                            <span id="ContentPlaceHolder1_lblCurrentWind"></span>
+                                        </h3>
+                                        <span class="box-title">
+                                            <span id="ContentPlaceHolder1_Label21">سرعت باد</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2 col-xs-2" style="margin: 0; padding: 0">
+
+                            <div class="description-block pull-right" style="margin: 0; margin-top: -30px;">
+                                <span class="box-title" style="font-size: 6pt !important;">N
+                                </span>
+                                <h3 class="box-title" style="margin-top: 0px !important; margin-bottom: 0px !important; font-size: 6pt !important;">W
+                                        <img id="ContentPlaceHolder1_ImgWindDirection" src="../Images/winddirection.png" style="width: 30px !important; height: 30px !important;" />
+                                    E
+                                </h3>
+                                <span class="box-title" style="font-size: 6pt !important;">S</span>
+                                <br />
+                                <span class="box-title">
+                                    <span id="ContentPlaceHolder1_lblWindDir">جهت باد</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3 col-xs-3" style="margin: 0; padding: 0">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <img src="../Images/rain.png" style="height: 60px;" />
+                                </div>
+                                <div class="col-sm-9">
+                                    <div class="description-block">
+                                        <h3 class="box-title" style="direction: ltr;">
+                                            <span id="ContentPlaceHolder1_lblHumidity"></span>
+                                            <span>mm</span>
+                                        </h3>
+                                        <span class="box-title">
+                                            <span id="ContentPlaceHolder1_Label26">میزان بارش</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-md-6">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label14">نقشه شاخص کیفیت هوای فردا</span>
+                        <span id="ContentPlaceHolder1_lblTomorrow"></span>
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div id="Iframe-TomorrowAQI-Map" style="height: 400px">
+                        <div class="wrapper-maps">
+                            <div class="wrapper-map" id="TomorrowMap">
+                                <span id="ContentPlaceHolder1_date_tomorrow" hidden="hidden">20261129</span>
+                                <div class="map-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="box-footer" style="padding-top: 20px;">
+                    <div class="row">
+                        <div class="col-sm-4 col-xs-6">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <img src="../Images/TempMin.png" style="height: 60px;" />
+                                </div>
+                                <div class="col-sm-9">
+                                    <div class="description-block border-right">
+                                        <span class="box-title text-blue">
+                                            <span id="ContentPlaceHolder1_lblTempMinForecast"></span>
+                                        </span>
+                                        <h5 class="box-title">
+                                            <span id="ContentPlaceHolder1_Label11">کمینه دما</span></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-xs-6">
+                            <div class="row">
+                                <div class="col-sm-3" style="text-align: right;">
+                                    <img src="../Images/TempMax.png" style="height: 60px;" />
+                                </div>
+                                <div class="col-sm-9">
+                                    <div class="description-block border-right">
+                                        <span class="box-title text-red">
+                                            <span id="ContentPlaceHolder1_lblTempMaxForecast"></span>
+                                        </span>
+                                        <h5 class="box-title">
+                                            <span id="ContentPlaceHolder1_Label12">بیشینه دما</span></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-xs-6">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <img src="../Images/winds.png" style="height: 60px;" />
+                                </div>
+                                <div class="col-sm-9">
+                                    <div class="description-block">
+                                        <span class="box-title text-green">
+                                            <span id="ContentPlaceHolder1_lblWindForecast"></span>
+                                        </span>
+                                        <h5 class="box-title">
+                                            <span id="ContentPlaceHolder1_Label13">سرعت باد</span></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box">
+                <div class="box-body">
+                    <div class="col-md-8" style="background-color: white;">
+                        <span style="color: red; font-weight: bold; font-size: 14px;">نقشه های حاضر آلودگی ناشی از منابع طبیعی، نظیر گرد و غبار، را شامل نمی شود.</span>
+                    </div>
+                    <div class="pull-left">
+                        <span id="ContentPlaceHolder1_Label29" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#ForcastDesc">توضیحات پیش بینی شاخص کیفیت هوا</span>
+                        <span id="ContentPlaceHolder1_Label32" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#ForcastAnalysis">پیش بینی وضع هوا</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label8">شاخص کیفیت هوا  </span>
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p class="text-center">
+                                <strong></strong>
+                            </p>
+                            <div id='chart_container'></div><script type='text/javascript'>
+var chart;
+$(document).ready(function() {
+	chart = new Highcharts.Chart({
+		chart: { renderTo:'chart_container', height: 350, marginBottom: 60, reflow: true, type: 'column' }, 
+		credits: { enabled: false }, 
+		legend: { align: 'left', borderWidth: 0, enabled: false, layout: 'vertical', useHTML: true, verticalAlign: 'top', x: -5, y: 100 }, 
+		plotOptions: { column: { borderWidth: 0, dataLabels: { enabled: false }, pointPadding: 0.2 } }, 
+		title: { align: 'center', style: { fontSize:'12pt', fontFamily: 'Vazir' , color:'#000000' }, text: ' شاخص کیفیت هوا در ساعت 11مورخ 1405/09/07 و مقایسه آن با روز گذشته', useHTML: true }, 
+		tooltip: { headerFormat: '<b style=z-index:150 >{point.key}: {point.y}</b>', pointFormat: '', shared: false, style: { fontFamily: 'Vazir', fontSize:'10pt' }, useHTML: true }, 
+		xAxis: { categories: ['منواکسید کربن', 'ازن', 'دی اکسید نیتروژن', 'دی اکسید گوگرد', 'ذرات معلق کمتر از 2/5 میکرون', 'ذرات معلق کمتر از 10 میکرون'], labels: { style: { fontFamily: 'Vazir', fontSize:'8pt' }, useHTML: true } }, 
+		yAxis: { labels: { align: 'center', style: { fontFamily: 'Vazir' }, x: 0, y: 0, zIndex: 30 }, max: 300, min: 0, offset: 20, plotBands: [{ from: 0, label: { text: '' }, to: 50 }, { from: 51, label: { text: '' }, to: 99 }, { from: 100, label: { text: '' }, to: 101 }, { from: 102, label: { text: '' }, to: 150 }, { from: 151, label: { text: '' }, to: 200 }, { from: 201, label: { text: '' }, to: 300 }, { from: 301, label: { text: '' }, to: 500 }], plotLines: [{ color: 'maroon', dashStyle: 'solid', label: { style: { fontFamily: 'Vazir' }, text: 'حد سلامت', textAlign: 'right', x: 55 }, value: 99, width: 3, zIndex: 1 }], tickInterval: 50, title: { text: '' } }, 
+		series: [{ data: [{ color: 'lightgray', y: 43 }, { color: 'lightgray', y: 23 }, { color: 'lightgray', y: 60 }, { color: 'lightgray', y: 23 }, { color: 'lightgray', y: 85 }, { color: 'lightgray', y: 57 }], name: 'دیروز' }, { data: [{ color: 'yellowgreen', y: 48 }, { color: 'yellowgreen', y: 19 }, { color: 'gold', y: 73 }, { color: 'yellowgreen', y: 34 }, { color: 'darkorange', y: 101 }, { color: 'gold', y: 68 }], name: 'امروز' }]
+	});
+});
+</script>
+
+                            <div style="margin: 0px; padding: 0px; font-family: 'B Nazanin'; font-size: large; color: #008000; text-align: center; font-weight: bold;">
+                                <span id="ContentPlaceHolder1_lblUnderChart">نمودار شامل اطلاعات تایید شده مربوط به کل ایستگاه های شهر تهران است</span>
+                            </div>
+                        </div>
+                        <div id="ContentPlaceHolder1_pnl7days" class="col-md-4"> <p class="text-center"><strong>شاخص در هفت روز گذشته</strong></p><div class="progress-group"><span class="progress-text">شنبه 07 آذر</span><span class="progress-number"><b>101</b></span><div class="progress sm"><div class="progress-bar progress-bar-orange" style="width: 25%"></div></div></div><div class="progress-group"><span class="progress-text">جمعه 06 آذر</span><span class="progress-number"><b>85</b></span><div class="progress sm"><div class="progress-bar progress-bar-yellow" style="width: 21%"></div></div></div><div class="progress-group"><span class="progress-text">پنج شنبه 05 آذر</span><span class="progress-number"><b>82</b></span><div class="progress sm"><div class="progress-bar progress-bar-yellow" style="width: 20%"></div></div></div><div class="progress-group"><span class="progress-text">چهارشنبه 04 آذر</span><span class="progress-number"><b>82</b></span><div class="progress sm"><div class="progress-bar progress-bar-yellow" style="width: 20%"></div></div></div><div class="progress-group"><span class="progress-text">سه شنبه 03 آذر</span><span class="progress-number"><b>90</b></span><div class="progress sm"><div class="progress-bar progress-bar-yellow" style="width: 22%"></div></div></div><div class="progress-group"><span class="progress-text">دوشنبه 02 آذر</span><span class="progress-number"><b>143</b></span><div class="progress sm"><div class="progress-bar progress-bar-orange" style="width: 35%"></div></div></div><div class="progress-group"><span class="progress-text">یکشنبه 01 آذر</span><span class="progress-number"><b>112</b></span><div class="progress sm"><div class="progress-bar progress-bar-orange" style="width: 28%"></div></div></div></div>
+                    </div>
+                </div>
+                <div class="box-footer ">
+                    <div class="pull-left">
+                        <a id="ContentPlaceHolder1_lblMoreInfo2" class="btn btn-info" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ContentPlaceHolder1$lblMoreInfo2&quot;, &quot;&quot;, false, &quot;&quot;, &quot;DaiyAQIArchive.aspx&quot;, false, true))">اطلاعات بیشتر ...</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label18">مقایسه تعداد روزهای سالم و ناسالم سال گذشته و امسال (تا به امروز) با استاندارد جدید</span></h3>
+                    <div class="box-tools pull-right">
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="col-md-12">
+                                <div class="col-md-6">
+                                    <div id='LastYearPieChart_container'></div><script type='text/javascript'>
+var LastYearPieChart;
+$(document).ready(function() {
+	LastYearPieChart = new Highcharts.Chart({
+		chart: { renderTo:'LastYearPieChart_container', backgroundColor: 'transparent', height: 300, options3d: { alpha: 45, enabled: true }, plotShadow: false }, 
+		credits: { enabled: false }, 
+		plotOptions: { pie: { allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: false }, depth: 25, innerSize: 100 } }, 
+		title: { align: 'center', floating: true, style: { fontWeight: 'bold' , fontSize:'14pt', fontFamily: 'Vazir' , color:'Green' }, text: 1404, verticalAlign: 'middle' }, 
+		tooltip: { formatter: function() { return '<b> تعداد روزهای <br/>'+ this.point.name +'</b>: '+ this.point.y; }, style: { fontFamily: 'Vazir', fontSize:'10pt' }, useHTML: true }, 
+		series: [{ data: [{ color: '#90ED7D', name: 'پاک', y: 6 }, { color: '#E4D354', name: 'قابل قبول', y: 123 }, { color: '#F7A35C', name: 'ناسالم برای گروه‌های حساس', y: 106 }, { color: '#F45B5B', name: 'ناسالم', y: 14 }, { color: '#8085E9', name: 'بسیار ناسالم', y: 2 }, { color: 'brown', name: 'خطرناک', y: 2 }], name: 'گزارش', type: 'pie' }]
+	});
+});
+</script>
+
+
+                                </div>
+                                <div class="col-md-6">
+                                    <div id='currentYearPieChart_container'></div><script type='text/javascript'>
+var currentYearPieChart;
+$(document).ready(function() {
+	currentYearPieChart = new Highcharts.Chart({
+		chart: { renderTo:'currentYearPieChart_container', backgroundColor: 'transparent', height: 300, options3d: { alpha: 45, enabled: true }, plotShadow: false }, 
+		credits: { enabled: false }, 
+		plotOptions: { pie: { allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: false }, depth: 25, innerSize: 100 } }, 
+		title: { align: 'center', floating: true, style: { fontWeight: 'bold' , fontSize:'14pt', fontFamily: 'Vazir' , color:'Green' }, text: 1405, verticalAlign: 'middle' }, 
+		tooltip: { formatter: function() { return '<b> تعداد روزهای <br/>'+ this.point.name +'</b>: '+ this.point.y; }, style: { fontFamily: 'Vazir', fontSize:'10pt' }, useHTML: true }, 
+		series: [{ data: [{ color: '#90ED7D', name: 'پاک', y: 13 }, { color: '#E4D354', name: 'قابل قبول', y: 197 }, { color: '#F7A35C', name: 'ناسالم برای گروه‌های حساس', y: 39 }, { color: '#F45B5B', name: 'ناسالم', y: 4 }, { color: '#8085E9', name: 'بسیار ناسالم', y: 0 }, { color: 'brown', name: 'خطرناک', y: 0 }], name: 'گزارش', type: 'pie' }]
+	});
+});
+</script>
+
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="box-body box-success table-responsive">
+                                <div>
+	<table class="table table-hover" cellspacing="0" id="ContentPlaceHolder1_grdAQI">
+		<tr bgcolor="#EEEEEE">
+			<th class="EmptyHeader" colspan="1" bgcolor="White"></th><th class="header-center" colspan="2">1404</th><th class="header-center" colspan="2">1405</th>
+		</tr><tr>
+			<th scope="col">کیفیت هوا</th><th class="header-center" scope="col">تعداد روز</th><th class="header-center" scope="col">%</th><th class="header-center" scope="col">تعداد روز</th><th class="header-center" scope="col">%</th>
+		</tr><tr bgcolor="#9ACD32">
+			<td><font color="#000000">پاک</font></td><td align="center"><font color="#000000">6</font></td><td align="center"><font color="#000000">2/37</font></td><td align="center"><font color="#000000">13</font></td><td align="center"><font color="#000000">5/14</font></td>
+		</tr><tr bgcolor="#FFD700">
+			<td><font color="#000000">قابل قبول</font></td><td align="center"><font color="#000000">123</font></td><td align="center"><font color="#000000">48/62</font></td><td align="center"><font color="#000000">197</font></td><td align="center"><font color="#000000">77/87</font></td>
+		</tr><tr bgcolor="#FF8C00">
+			<td><font color="#000000">ناسالم برای گروه حساس</font></td><td align="center"><font color="#000000">106</font></td><td align="center"><font color="#000000">41/9</font></td><td align="center"><font color="#000000">39</font></td><td align="center"><font color="#000000">15/42</font></td>
+		</tr><tr bgcolor="#FF0000">
+			<td><font color="#FFFFFF">ناسالم</font></td><td align="center"><font color="#FFFFFF">14</font></td><td align="center"><font color="#FFFFFF">5/53</font></td><td align="center"><font color="#FFFFFF">4</font></td><td align="center"><font color="#FFFFFF">1/58</font></td>
+		</tr><tr bgcolor="#800080">
+			<td><font color="#FFFFFF">بسیار ناسالم</font></td><td align="center"><font color="#FFFFFF">2</font></td><td align="center"><font color="#FFFFFF">0/79</font></td><td align="center"><font color="#FFFFFF">0</font></td><td align="center"><font color="#FFFFFF">0</font></td>
+		</tr><tr bgcolor="#A52A2A">
+			<td><font color="#FFFFFF">خطرناک</font></td><td align="center"><font color="#FFFFFF">2</font></td><td align="center"><font color="#FFFFFF">0/79</font></td><td align="center"><font color="#FFFFFF">0</font></td><td align="center"><font color="#FFFFFF">0</font></td>
+		</tr>
+	</table>
+</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="box-footer ">
+                    <div class="pull-right">
+                        <span id="ContentPlaceHolder1_lblCompareInfo">استاندارد نقاط شکست از ابتدای سال ۱۳۹۹ تغییر کرده و برای مقایسه درست، در این جدول اطلاعات سال های قبل بر اساس استاندارد جدید به روز شده است</span>
+                    </div>
+                    <div class="pull-left">
+                        <a id="ContentPlaceHolder1_lblMoreInfo3" class="btn btn-info" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ContentPlaceHolder1$lblMoreInfo3&quot;, &quot;&quot;, false, &quot;&quot;, &quot;AQIArchive.aspx&quot;, false, true))">اطلاعات بیشتر ...</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="AQI24H" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label25">شاخص 24 ساعت گذشته</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div id="ContentPlaceHolder1_lblAQI24CalcDesc" class="modal-body">میانگین شاخص کیفیت هوا در 24 ساعت گذشته (از ساعت 11 دیروز الی ساعت 11 امروز) برای میانگین کل ایستگاه ها</div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="AQI3H" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered " role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label24">شاخص هم اکنون</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <span id="ContentPlaceHolder1_Label23">میانگین شاخص کیفیت هوا در 12 ساعت گذشته (با تاکید بیشتر بر روی سه ساعت آخر در شرایط جوی متغیر) برای میانگین کل ایستگاه ها</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="Guide" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label19">راهنمای شاخص</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    
+
+<table class="table table-condensed aqiguide">
+    <tbody>
+        <tr>
+            <th style="width: 10px">#</th>
+            <th id="ContentPlaceHolder1_Colors_name">سطح اهمیت بهداشتی</th>
+
+            <th id="ContentPlaceHolder1_Colors_value">شاخص کیفیت هوا</th>
+
+            <th></th>
+        </tr>
+        <tr>
+            <td>1.</td>
+            <td id="ContentPlaceHolder1_Colors_name1">پاک</td>
+
+            <td id="ContentPlaceHolder1_Colors_value1" class="bg-yellowgreen" style="color: #000 !important">0-50</td>
+
+            <td class="bg-yellowgreen">
+                <img src="/LTE/dist/img/aqi/aqi1.png" /></td>
+        </tr>
+        <tr>
+            <td>2.</td>
+            <td id="ContentPlaceHolder1_Colors_name2">قابل قبول</td>
+
+            <td id="ContentPlaceHolder1_Colors_value2" class="bg-yellow" style="color: #000 !important">51-100</td>
+
+            <td class="bg-yellow">
+                <img src="/LTE/dist/img/aqi/aqi2.png" /></td>
+        </tr>
+
+        <tr>
+            <td>3.</td>
+            <td id="ContentPlaceHolder1_Colors_name3">ناسالم برای گروه حساس</td>
+
+            <td id="ContentPlaceHolder1_Colors_value3" class="bg-orange" style="color: #000 !important">101-150</td>
+
+            <td class="bg-orange">
+                <img src="/LTE/dist/img/aqi/aqi3.png" /></td>
+        </tr>
+
+        <tr>
+            <td>4.</td>
+            <td id="ContentPlaceHolder1_Colors_name4">ناسالم</td>
+
+            <td id="ContentPlaceHolder1_Colors_value4" class="bg-red">151-200</td>
+
+            <td class="bg-red">
+                <img src="/LTE/dist/img/aqi/aqi4.png" /></td>
+        </tr>
+
+        <tr>
+            <td>5.</td>
+            <td id="ContentPlaceHolder1_Colors_name5">بسیار ناسالم</td>
+
+            <td id="ContentPlaceHolder1_Colors_value5" class="bg-purple">201-300</td>
+
+            <td class="bg-purple">
+                <img src="/LTE/dist/img/aqi/aqi5.png" /></td>
+        </tr>
+
+        <tr>
+            <td>6.</td>
+            <td id="ContentPlaceHolder1_Colors_name6">خطرناک</td>
+
+            <td id="ContentPlaceHolder1_Colors_value6" class="bg-maroon">301-500</td>
+
+            <td class="bg-maroon">
+                <img src="/LTE/dist/img/aqi/aqi6.png" /></td>
+        </tr>
+    </tbody>
+</table>
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="GuideMedical" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label20">توصیه های بهداشتی</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    
+
+<style type="text/css">
+    .aqiguidedesc tr {
+        opacity: 0.5;
+    }
+
+    .NoDisplay {
+        display: none;
+    }
+
+    .SelectedAQI {
+        opacity: 1 !important;
+        display:table-row;
+                
+    }
+</style>
+<table class="table table-condensed aqiguidedesc">
+    <tbody>
+        <tr>
+           
+            <th id="ContentPlaceHolder1_ColorsMedical_value" style="width: 20%">شاخص کیفیت هوا</th>
+
+            <th id="ContentPlaceHolder1_ColorsMedical_name" style="width: 20%">سطح اهمیت بهداشتی</th>
+
+            <th id="ContentPlaceHolder1_ColorsMedical_desc" style="width: 50%">دستورالعمل احتیاطی</th>
+
+        </tr>
+        <tr id="ContentPlaceHolder1_ColorsMedical_t1" class="bg-yellowgreen NoDisplay text-black">
+	<td id="ContentPlaceHolder1_ColorsMedical_value1">0-50</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_name1">پاک</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_desc1">از هوای پاک لذت ببرید</td>
+</tr>
+
+        <tr id="ContentPlaceHolder1_ColorsMedical_t2" class="bg-yellow NoDisplay text-black SelectedAQI">
+	<td id="ContentPlaceHolder1_ColorsMedical_value2">51-100</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_name2">قابل قبول</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_desc2">افراد خیلی حساس در صورت امکان فعالیت های <b>طولانی</b> یا <b>سنگین</b> را <b>کاهش</b> دهند.</td>
+</tr>
+
+
+        <tr id="ContentPlaceHolder1_ColorsMedical_t3" class="bg-orange NoDisplay text-black">
+	<td id="ContentPlaceHolder1_ColorsMedical_value3">101-150</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_name3">ناسالم برای گروه حساس</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_desc3">افراد مبتلا به بیماری قلبی یا ریوی ، سالمندان و کودکان باید فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج از منزل را <b>کاهش</b> دهند.</td>
+</tr>
+
+
+        <tr id="ContentPlaceHolder1_ColorsMedical_t4" class="bg-red NoDisplay">
+	<td id="ContentPlaceHolder1_ColorsMedical_value4">151-200</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_name4">ناسالم</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_desc4">افراد مبتلا به بیماری قلبی یا ریوی ، سالمندان و کودکان باید از فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج ازمنزل  خودداری ورزند.افراد دیگر باید فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج از منزل را <b>کاهش</b> دهند.</td>
+</tr>
+
+
+        <tr id="ContentPlaceHolder1_ColorsMedical_t5" class="bg-purple NoDisplay">
+	<td id="ContentPlaceHolder1_ColorsMedical_value5">201-300</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_name5">بسیار ناسالم</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_desc5">افراد  باید از فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج ازمنزل خودداری ورزند.</td>
+</tr>
+
+
+        <tr id="ContentPlaceHolder1_ColorsMedical_t6" class="bg-maroon NoDisplay">
+	<td id="ContentPlaceHolder1_ColorsMedical_value6">301-500</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_name6">خطرناک</td>
+	<td id="ContentPlaceHolder1_ColorsMedical_desc6">افراد باید از فعالیت های  خارج از منزل  <b>خودداری</b> ورزند.</td>
+</tr>
+
+    </tbody>
+</table>
+<h6>
+    <b>فعالیت طولانی</b>: عبارت است از هرگونه فعالیت خارج از منزل که افراد بطور متناوب طی مدت چندین ساعت انجام می دهند و سبب می شود 
+    نفس کشیدن تا حدی سخت تر از حالت طبیعی صورت گیرد. <b><i>برای مثال کار کردن در باغچه در طول روز</i></b>
+</h6>
+<br />
+<h6>
+    <b>فعالیت سنگین</b>: عبارت است از هرگونه فعالیت شدید خارج از منزل که سبب می شود نفس کشیدن به سختی صورت گیرد.  <b><i>برای مثال دویدن</i> </b>
+</h6>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="GuideHealth"
+        tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label28">اثرات بهداشتی</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    
+
+<style type="text/css">
+    .aqiguidedesc img {
+        width: 50px;
+        height: auto;
+    }
+
+    .aqiguidedesc tr {
+        opacity: 0.5;
+    }
+
+    .NoDisplay {
+        display: none;
+    }
+
+    .SelectedAQI {
+        opacity: 1 !important;
+        display: table-row;
+    }
+</style>
+<table class="table table-condensed aqiguidedesc">
+    <tbody>
+        <tr>
+            <th id="ContentPlaceHolder1_GuideHealth1_value" style="width: 100%">توضیحات</th>
+
+        </tr>
+        <tr id="ContentPlaceHolder1_GuideHealth1_t1" class="bg-yellowgreen NoDisplay text-black">
+	<td id="ContentPlaceHolder1_GuideHealth1_value1" class="auto-style1">
+                <img src="/Images/healthicon/7.jpg" />
+                <img src="/Images/healthicon/9.jpg" />
+                <img src="/Images/healthicon/10.jpg" />
+                از هوای پاک لذت ببرید
+            </td>
+</tr>
+
+        <tr id="ContentPlaceHolder1_GuideHealth1_t2" class="bg-yellow NoDisplay text-black SelectedAQI">
+	<td id="ContentPlaceHolder1_GuideHealth1_value2" class="auto-style1">
+                <img src="/Images/healthicon/7.jpg" />
+                <img src="/Images/healthicon/10.jpg" />
+                افراد خیلی حساس در صورت امکان فعالیت های <b>طولانی</b> یا <b>سنگین</b> را <b>کاهش</b> دهند.
+            </td>
+</tr>
+
+
+        <tr id="ContentPlaceHolder1_GuideHealth1_t3" class="bg-orange NoDisplay text-black">
+	<td id="ContentPlaceHolder1_GuideHealth1_value3" class="auto-style1">
+                <img src="/Images/healthicon/1.jpg" />
+                <img src="/Images/healthicon/3.jpg" />
+                <img src="/Images/healthicon/5.jpg" />
+                <img src="/Images/healthicon/2.jpg" />
+                <img src="/Images/healthicon/6.jpg" />
+                <img src="/Images/healthicon/8.jpg" />
+                <br />
+                <br />
+                افراد مبتلا به بیماری قلبی یا ریوی ، سالمندان و کودکان باید فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج از منزل را <b>کاهش</b> دهند.
+            </td>
+</tr>
+
+
+        <tr id="ContentPlaceHolder1_GuideHealth1_t4" class="bg-red NoDisplay">
+	<td id="ContentPlaceHolder1_GuideHealth1_value4" class="auto-style1">
+                <img src="/Images/healthicon/1.jpg" />
+                <img src="/Images/healthicon/3.jpg" />
+                <img src="/Images/healthicon/4.jpg" />
+                <img src="/Images/healthicon/5.jpg" />
+                <img src="/Images/healthicon/6.jpg" />
+                <br />
+                <br />
+                افراد مبتلا به بیماری قلبی یا ریوی ، سالمندان و کودکان باید از فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج ازمنزل  خودداری ورزند.افراد دیگر باید فعالیت های <b>طولانی</b> یا <b>سنگین</b> خارج از منزل را <b>کاهش</b> دهند.
+            </td>
+</tr>
+
+    </tbody>
+</table>
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ForcastDesc"
+        tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label30">توضیحات پیش بینی شاخص کیفیت هوا</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <span id="ContentPlaceHolder1_Label31"><h5>نقشه های حاضر نشان دهنده توزیع شاخص کیفیت هوا برای شهر تهران در ساعت 11 صبح روز جاری (سمت راست) و 11 صبح روز آینده (سمت چپ) می­­ باشد که با استفاده از مدل­سازی ریاضی محاسبه شده است. این نتایج بخشی از اطلاعاتی است که به صورت روزانه توسط سامانه پیش ­­بینی آلودگی هوای شهر تهران (apfs.tehran.ir) تولید شده و پیوسته با غلظت ­­های اندازه­­ گیری شده در ایستگاه­ های سنجش کیفیت هوای شهر تهران مقایسه می ­شود.  
+<br /><br />
+باید توجه داشت که اولا، نتایج حاصل از مدل­سازی ریاضی بیانگر مقدار دقیق شاخص کیفیت هوا در هر منطقه نمی ­باشد، و در ثانی سامانه پیش­­ بینی آلودگی هوای شهر تهران غلظت آلاینده ­­ها را در شبکه­­ هایی با ابعاد 3 کیلومتر در 3 کیلومتر محاسبه می­ کند، در نتیجه نمی ­توان مقدار شاخص کیفیت هوا را در مقیاس محلات شهر و یا در فواصل چندین متری استخراج نمود.
+<br /><br />
+در مجموع این نقشه ­ها کمک می ­کند تصویر مناسبی از میزان افزایش یا کاهش غلظت آلاینده­ ها بین روز جاری و روز آینده به دست آید. توصیه می­­ گردد شهروندان و مراجعین علاوه بر ملاحظه نقشه شاخص کیفیت هوا برای روز جاری و روز آتی، به تحلیل وضعیت هواشناسی و آلودگی هوا که توسط کارشناسان تهیه می­­ شود، توجه فرمایند. همچنین، لازم به ذکر است که در حال حاضر غلظت ذرات معلق ناشی از گرد و خاک ورودی به شهر تهران در سامانه پیش بینی آلودگی هوا لحاظ نشده است.</h5></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ForcastAnalysis"         tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="ContentPlaceHolder1_Label33">پیش بینی وضع هوا</span>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <iframe style="width: 100%; height: 700px;" src="https://apfs.tehran.ir/iframe.php" frameborder="0" scrolling="no" allowtransparency="true"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ImageSlider" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="width: 90%;">
+            <div class="modal-content">
+                <div class="modal-body" id="PopupImageSliderBody">
+                    
+
+
+<style>
+    /*.content, .container {
+        min-height: unset;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }*/
+
+    /* Hide the images by default */
+    .popup-slides {
+        display: none;
+    }
+
+    /* Next & previous buttons */
+    .prev, .next {
+        cursor: pointer;
+        position: absolute;
+        top: 50%;
+        width: auto;
+        margin-top: -22px;
+        padding: 16px;
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+        transition: 0.6s ease;
+        border-radius: 3px 0 0 3px;
+        user-select: none;
+    }
+
+    /* Position the "next button" to the right */
+    
+    .next {
+        left: 0;
+        border-radius: 0 3px 3px 0;
+    }
+    
+
+    /* On hover, add a black background color with a little bit see-through */
+    .prev:hover, .next:hover {
+        background-color: rgba(0,0,0,0.8);
+    }
+
+    /* Caption text */
+    /*.text {
+        color: #f2f2f2;
+        font-size: 15px;
+        padding: 8px 12px;
+        position: absolute;
+        bottom: 8px;
+        width: 100%;
+        text-align: center;
+    }*/
+
+    /* Number text (1/3 etc) */
+    /*.numbertext {
+        color: #f2f2f2;
+        font-size: 12px;
+        padding: 8px 12px;
+        position: absolute;
+        top: 0;
+    }*/
+
+    /* The dots/bullets/indicators */
+    .popup-dot {
+        cursor: pointer;
+        height: 15px;
+        width: 15px;
+        margin: 0 2px;
+        background-color: #717171;
+        border-radius: 50%;
+        display: inline-block;
+        transition: background-color 0.6s ease;
+    }
+
+    .active-dot, .popup-dot:hover {
+        background-color: #bbb;
+    }
+
+    /* Fading animation */
+    .fade-slide {
+        animation-name: fadeImage;
+        animation-duration: 1s;
+    }
+
+    @keyframes fadeImage {
+        from {opacity: .4}
+        to {opacity: 1}
+    }
+</style>
+
+<div id="ContentPlaceHolder1_popupSlider_PopupSliderContainer" class="popup-slideshow-container" Width="100%" style="position: relative;">
+    <!-- Full-width images with number and caption text -->
+    
+
+    <!-- Next and previous buttons -->
+    
+    
+</div>
+<div class="popup-slideshow-dots" style="text-align:center; position:inherit; top:-20px; width:100%; height:0;" id="PopupSliderDots" >
+    
+</div>
+
+<script type="text/javascript">
+    let popupSlideIndex = 1;
+    let popupSliderTimeout;
+    $(document).ready(function () {
+        $('#ContentPlaceHolder1_popupSlider_PopupSliderContainer').mouseenter(function () {
+            //console.log("in");
+            clearTimeout(popupSliderTimeout);
+        });
+
+        $('#ContentPlaceHolder1_popupSlider_PopupSliderContainer').mouseleave(function () {
+            //console.log("out");
+            clearTimeout(popupSliderTimeout);
+            showPopupSlides();
+        });
+    });
+
+    // Next/previous controls
+    function plusPopupSlides(n) {
+        popupSlideIndex += n;
+        clearTimeout(popupSliderTimeout);
+        showPopupSlides();
+    }
+
+    // Thumbnail image controls
+    function currentPopupSlide(n) {
+        popupSlideIndex = n;
+        clearTimeout(popupSliderTimeout);
+        showPopupSlides();
+    }
+
+    function showPopupSlides() {
+        let i;
+        let slides = document.getElementsByClassName("popup-slides");
+        //console.log(slides);
+
+        if (slides.length > 0) {
+            //console.log(document.getElementsByClassName("popup-slideshow-container"));
+            //console.log(document.getElementsByClassName("popup-slideshow-dots"));
+
+            document.getElementsByClassName("popup-slideshow-container")[0].style.display = "block";
+            document.getElementsByClassName("popup-slideshow-dots")[0].style.display = "block";
+
+            let dots = document.getElementsByClassName("popup-dot");
+            if (popupSlideIndex > slides.length) { popupSlideIndex = 1 }
+            if (popupSlideIndex < 1) { popupSlideIndex = slides.length }
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            for (i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active-dot", "");
+            }
+            //console.log(popupSlideIndex);
+            slides[popupSlideIndex - 1].style.display = "block";
+            dots[popupSlideIndex - 1].className += " active-dot";
+        }
+        else {
+            document.getElementsByClassName("popup-slideshow-container")[0].style.display = "none";
+            document.getElementsByClassName("popup-slideshow-dots")[0].style.display = "none";
+        }
+
+        popupSliderTimeout = setTimeout(() => {
+            popupSlideIndex++;
+            showPopupSlides();
+        }, 5000);
+    }
+
+    function eventClick48hr(e) {
+        // e.point.x is milisecond from epoch
+
+        data = JSON.stringify({
+            epochMiliSec: e.point.x,
+            culture: GetCookieValue('AQCCul') === "" ? "fa-IR" : GetCookieValue('AQCCul')
+        });
+
+        $.ajax
+            ({
+                type: "POST",
+                url: "/Home/Home.aspx/GetChartImages",
+                contentType: "application/json; charset=utf-8",
+                headers: { 'x-air-header': 'airnow' },
+                data: data,
+                dataType: "json",
+                //  cache: false,
+                success: function (r) {
+                    //console.log(r.d);
+                    document.getElementById("ContentPlaceHolder1_popupSlider_PopupSliderContainer").innerHTML = "";
+                    document.getElementById("PopupSliderDots").innerHTML = "";
+                    clearTimeout(popupSliderTimeout);
+                    for (var i = 0; i < r.d.length; i++) {
+                        $("#ContentPlaceHolder1_popupSlider_PopupSliderContainer").append("<div class='popup-slides fade-slide'><img src=" + r.d[i].FilePath + " style='width:100%;'></div>");
+                        $("#PopupSliderDots").append("<span class='popup-dot' onclick='currentPopupSlide(" + (i + 1) + ")'></span>");
+                    }
+                    if (r.d.length > 0) {
+                        $("#ContentPlaceHolder1_popupSlider_PopupSliderContainer").append("<a class='prev' onclick='plusPopupSlides(-1)' >&#10094;</a>");
+                        $("#ContentPlaceHolder1_popupSlider_PopupSliderContainer").append("<a class='next' onclick='plusPopupSlides(1)' >&#10095;</a>");
+                    }
+
+                    $("#ImageSlider").modal();
+                    showPopupSlides();
+                }
+            });
+    }
+</script>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+                    </section>
+                </div>
+            </div>
+            <footer class="main-footer">
+                <center>
+                    <strong>&copy; تمام حقوق این سایت متعلق به شرکت کنترل کیفیت هوای تهران است.
+                    </strong>
+                    <br />
+                    طراحی ، توسعه و پشتیبانی <a href="http://sdra.co.ir/">شرکت رهپویان افلاک </a>
+                </center>
+            </footer>
+        </div>
+         
+    </form>
+
+    <script src="/LTE/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/Scripts/Highcharts/highcharts.min.js"></script>
+    <script src="/Scripts/Highcharts/highcharts-3d.min.js"></script>
+    <script src="/Scripts/Validation.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7WFTYSSVK1"></script>
+
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-7WFTYSSVK1', { cookie_flags: 'SameSite=None;Secure' });
+    </script>
+
+    <script>
+        $(document).ajaxSend(function (event, xhr, options) {
+            var token = document.getElementsByName("ctl00$csrfTokenField")[0].value
+            if (token) {
+                xhr.setRequestHeader('X-CSRF-TOKEN', token);
+            }
+        });
+    </script>
+    
+    <script src="../Scripts/DateConv.js"></script>
+    <script src="../Scripts/leaflet.js"></script>    
+    <script src="../Scripts/forecastmap.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            if ($('#ContentPlaceHolder1_lblAqi3h').html() > 100) {
+                $('#GuideMedical').modal('show');
+            }
+        });
+    </script>
+
+
+</body>
+</html>
+

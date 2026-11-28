@@ -1,0 +1,543 @@
+
+
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta http-equiv="X-UA-Compatible" content="IE=edge" /><title>
+	کنترل کیفیت هوا
+</title><meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport" /><link rel="shortcut icon" type="image/png" href="/LTE/dist/img/logo/logo-right-green.png" /><link rel="stylesheet" href="/LTE/bootstrap/css/bootstrap.min.css" /><link rel="stylesheet" href="/LTE/dist/css/font/font-awesome.min.css" /><link rel="stylesheet" href="/LTE/dist/css/font/ionicons.min.css" /><link rel="stylesheet" href="/LTE/plugins/jvectormap/jquery-jvectormap-1.2.2.css" /><link rel="stylesheet" href="/LTE/dist/css/adminLTE-rtl.css" /><link rel="stylesheet" href="/LTE/dist/css/skins/_all-skins.min.css" /><link rel="stylesheet" href="/LTE/bootstrap/css/bootstrap-rtl.css" /><link rel="stylesheet" href="/LTE-left/dist/css/air.css" /><link rel="stylesheet" href="/LTE/dist/css/ui.datepicker.css" />
+
+    <script src="/LTE/plugins/jQuery/jquery-3.7.1.min.js"></script>
+    <link href="https://map.tehran.ir/static/core/v3/css/core.min.css" rel="stylesheet" type="text/css" />
+    <script src="/Scripts/polyfill.min.js"></script>
+    <script src="/Scripts/proj4.js"></script>
+    <script src="https://map.tehran.ir/static/core/v3/js/core.min.js" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $.browser = {};
+        (function () {
+            jQuery.browser.msie = false;
+            jQuery.browser.version = 0;
+            if (navigator.userAgent.match(/MSIE ([0-9]+)\./)) {
+                jQuery.browser.msie = true;
+                jQuery.browser.version = RegExp.$1;
+            }
+        })();
+
+        function GetCookieValue(check_name) {
+            var a_all_cookies = document.cookie.split(';');
+            var a_temp_cookie = '';
+            var cookie_name = '';
+            var cookie_value = '';
+            var b_cookie_found = false;
+
+            for (i = 0; i < a_all_cookies.length; i++) {
+                a_temp_cookie = a_all_cookies[i].split('=');
+                cookie_name = a_temp_cookie[0].replace(/^\s+|\s+$/g, '');
+                if (cookie_name == check_name) {
+                    b_cookie_found = true;
+                    if (a_temp_cookie.length > 1) {
+                        cookie_value = unescape(a_temp_cookie[1].replace(/^\s+|\s+$/g, ''));
+                    }
+                    return cookie_value;
+                    break;
+                }
+                a_temp_cookie = null;
+                cookie_name = '';
+            }
+            if (!b_cookie_found) {
+                return '';
+            }
+        }
+    </script>
+    
+</head>
+<body class="hold-transition skin-blue layout-top-nav">
+
+    <form method="post" action="./stationInfo.aspx" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="BX+50Wn2XyslTFRT78jhKuIXCaHiFgfE33LXmgRWy+e2uLqmuZNibVVfmIywbk7qfe7DmlCOwBNHEWIsfHwIyE+J84AaXmxQheDF2gzmGrCoxm3nPSSNERpyXAO4P2lCprjSvjaB9p+beQaP4/hHvCbiLpbPIzR88Jt/+hQ8y94T2I/hXLOGk9vhYAR3jqci/RdUCLkjPiNvvm2lpn/oxtzoRWY+3FW0gtmdL9wEHjHlPhCxrg174lVk1MDYPDP53UyulAZvIr1m4BRuOIquLWamtlrZLfkcqCdyQ0AmS0f7nRxV5mv4tBvL4bzdgo2c8NLe29s2LOq+rBnMyry1Uhi2poQ5dy5b8ZLiQdKzJvNki8VQCZHyHVd/gi1v4BewXAn3pSzo5y/LTsebK5UEfPJqoojOcS6sF4Va+5Yha0+4SDoiAXkx8fmtWML6R7wIG/gHShsZ1n5FYRsdbwGE3EvJop5dqF2yeFlsIhei5mclV3eHSp4WbfsQxgd29IQRvq2UCS9eYD91SUr7NJ+lDzy2Lijr6dYSUQC9bqpiPrRKZgn01ambApTkT59Z5ZXo9XjCu7qzSR84u8VReGBAbYhlubS+WdjNaHJDQju7Naxp+9V/TH01dsEuSxGXah4IUl6bz40gzhTFgVfeHCRqxdl5svOqj7BqGd+qOoPw8P3zerPckUrKw3Ji5ydRgzHeN+NCSYsugL27hrVrg/YNDMWbc+Q8weatpnvUv6hDLiWZ4PJ/GeK/DcGvqLRkvzEXWfZ313UY8Ic6vL32v2p7ghRdW1Ra4PTvN1kk3cC2EUcxvObl6gWClEejUMxEVmt9NkxC89K//tkDMVzVLxvsjpazZMlPDBH4ObsF7CyDPOdIP7Df8YJKNMJYn+k1gYRYwaIXGu3UGWE2gwJo2cd2wDpGnuI0tDiIje+JHemJRhSyOGXknVkACgiJHoNrO0nQUch/QUF08IZzPa3xMzLFNIPfxCzt0sSVcg+hXpedcW/B7KMLWAjTGsB2PCkE1NqQzrA/Q6awJIFWiXk0+b1AmbyOyDAEBgtuc6M5tEoRiHApEuCFJaw39713yzGwmUzEaDnkH4+auZp0D2aROt0djNZewTmnJfnJgqWxxJvkq5/O0sNOud+rK7XTzAbha3THJcf7/m4g0ryYHeQuAmOg9Pb+U1LtV2ayLgfoyjAaBzyxmv1sg3jZZOb1sXiBI6TMoN2FiQeHLgRm6qfx6eqVldkGh4uRbKvEZ0LoNt4SHlzweZ4+/koAyX5fOUUIBjOogqhPvqw/hIdaNqTUj+Ex4O0ck4vZjWKlW69Y02LvymIeVFPCPriCI95E/oEe8DxjeHMynQx808Mor/n40+GlgfsyI6s2VYkhPYkNjZS8FBLPlM0wbye4ZuUSGyVXVK+3bXDN+qhkKdQIdnXwNZFX9Zm+o8aXbkeL010Mm8QGrv/0OVjGrexAouWGkbkvpVKCey7Af8eqNfIKsbrku4cMGCrjiN6qAfTQWiCk1iJ/lEMj2Gw99O65TQTH2EXD7tRaI/jImh0db743vJfzUByyqY4QoJv3rF4kTiFpLQFGZS5xE/bCNEbkb/X1FFpIhVE4DnfXxz/75PLGJqf+C3smsYm7KgLo3FDp3KN8hU5xyhsoZujqiMACE/9OHuNnRu00yZEYbJaxqxnM87C2Y8GqS3E9IF1Osp8oWYjv4dMUoe+dzXaNQQH4Itto0sVGFbEGb/CwVNkOB2wXolXU9TAVbx57wnE9XVts9Uv78/wWiPpln225jhnFxBaUFIztrcuNni1JxsUDS+HXbKv7aIoYiPCQD7UcqGMXozVTC9sqZqi+nFJ6r69z30WOFQQFGbGIyQcSRV4CZcm3AdHoHeugzurLQSvmWKuUNdPMpc2HDeANgj1oXCNOH9+nps3KBYwFm8+AhaZ+ewspwihmaIhzaodMK+1Jig0FiKWV5e6CObraWcnKfd8PhQCwFHugXO+OwHRBoNhKWBoS7WEe21+SLrGmWVyIWiN4MUu9WZ3Uv2xP0GzhbtzCTiy9b7HK4rh0VRL7JatcSFvH1/zjaAOJ+D8wfosXEZR7PpZqdWtrNuA2An9xHefF6sxmd9YroXDBHkGqOetYZRG06Ja/tcvVgDpNlCp9lwQaVelapGfvyWTDPeZca2wbjJ5BRoP22zpa03WlUDiUHc+qH4lgY9p29L1ILA6xQRBVRcOz3dVZTLdHruTAbTwhe9yZ6nmNQQ/LY418DeZegzaL5pk3rD3WTPhn30NyMPwAKgaDE5nbYk8HAHzIzBKUKbip1bRRhEccOaKu4lxKZz0v+Z5R/MRwdW4Zut4d7I/V98KdUM37yjkrL6enBdyGmWOWIXoPhSeqwSuOU/ZucMDKVtT2QMsHxy+q+leHlfwy9ETX7/LGiuGmU5h7QzAoB99AQIlyy6K5BRwAUMHYFdxSZCGWvbVeemPl0HVLGSDgi46FR8rFpFogDJWC5mPHx9dwI2p+GeoMb31f+G83LB32KjaiFu4c7wuwoH01F2SrmauqXpECv8M56mqzNl63WjX+kcmVsMzuxGPso/MuBMQwFfk7zS43QhZvBjuJeI/Fo03pe/+9MPF1xvHhagXWxc3ZeNFosrPxJ8VAcS6pR5s5OVphx40VaKthMvDEa/GmZjxrB+sB3JhsDQ261aIkyHvO2LyPbh0+sd2ySrmj0vSE37AhS/HvXFOirWs5iEZvwBnkCzmcSuCPiQrZ7cmxvDd3lJKipV62zuSaT8pTrCtNrO9rmBx8kFiiMp2uIepUtcjRGFXf2N2zQyC/AmKyd14exKu96nROAAPeujxkDhEKnDA1wlNsAM6+aRJAzZ4yLh7/JrMmM/UKTPm440emHXIkP+hgrHuGS8FRP2jtJYcBr3Xr8aATk66mvVvxZYyPgC+npt6oBFtdY3KYANjtOYtDcUSs0HjSp8B2A0yqiaILUYzGeXb/ldMNCv9RLK2CpkmTeFDcH6rZe7iZF9brt0AY/C5Z517yqa1C2l2lvhHkIXgLC2v4Mywt/eep+VI+gPAebgrO2Oc5mKLKtg45zW+4DHGNiFngFUcAHLrYBVlH5BIaeVBgU3zgzgQOLQ1M29AgoeNHNWvpJ/SxUAiDa7mScY+X5W7HPHGJAkAR0Nrz/mSIQT69AT3x02q5l/nQQTlWGTCqmPd8YkoHr8qKmTSk1jgjoARVc42Yp5Dpsbliksn60iZ9tmupEcT9EBv/QCorGCEuhhzHkvWgJw6aKN7EHhLC4Fjp8DHJVk4tBsvgKXJ8jUHfkPcrbnIJgTEBp8FiGp+c2i2c5EExcp2lsUGur4AHqHwxEjUKYnMZm8M6xG0LiWKnfIUn9K9reXJZWLpnVMGdP1pfVIfvUQ5F7VnX/MvBpSw23xkrntfYK9tCic2rhoOGeOEb5utnZdbZSX2zk2TjmRD69k7iLqoCyvsKXF3wJ3AZ+tnXfpL/HhrHoBmiQ/44oehLNdAOz0zNwE2G4tK+G8ozS3K9bUlXpnH5xPZObk9unPxxiKalQqzH1MfbqrLHfLEWGEvnDnQmwO32Fe+S4QnLLvqWFKkVJvdsk1wh75dfvjW0A27Wpdo/4+9hK0ZYnPofYOzVWIAYcBrHt1crt6xnsa7yEX2Kym8QN0Uwdoc0tCyNfsikhUDBnUykHLrK1AC6AAqmCmvCLdYGdMK8gTqrnTqXBxVha3ZWOXEwC2b5KdnbgJ4jQDXdV7EANMUqDbysLkYrtKLoAuG1Wcunw1hs0Lf8iCTQCIgXzDwARE/xf07toQ/HZXCOausSzEuJgwywa6UFGm06TWciuX3/qrAVn2mW7rq4aFWuWK/bC5nfDRdO3A4vCcPqVCdlmWR7SzA83uJbHF0Vu3ydyDkZUk7wzOXcDhQSt6fIb6Qcz8rflA7dsJ8qiYLoxPg5gQtYxEbeuxLGozEyrJYk7Ni9X2bhaOeiIVBhD3i9ZWvA4roUx1LtXYvNA7FA7jpqzi3XVsVdrlBKOk+S86x5tYo5fOA5TnkRqCAA3AQA/TloYS1ayooOYZ4RYeHpm5lpKErDHOlAuiJfC2IxpMWj38XyVHuPkzaZ2MAEHekHTxDc8nkIUhTlTSFvjaKQ4ZfejpP6VZpU9H204g2YZsSqdkJA17T/FErYKoQ1sWHioYCFUaB4wDcgtOPY+MqizxTnAvhwIEzt9839ecYUD4zoK5v+K68/WD5fK5HDnRJCveWeRqTASS8qapCk0RUQwD1+UClG9EsgX38hGtn3oE4raqWz8b7hGqZ2IQQK3L8GVfMXbAWvX/Y4jmgETUnjthLZeqlngdIa6A3bJMb7ulovZBVzxOeNJsrC1FYOcLX/pQX/8uxrdGnZZz4e5DcFmsAiRpmUKv+CVHqrgAh7doyGViUpeKsAfglb+W96ep9BTGKRtLqTL2EGqIyHvf4Y1ZGKgOVIaEaHqbAWQZW+9jpYu/xr6U1ngEqrXdzRJRlVQEG20xjn0lyKCfyYWtNoSLcO0OkhEbw68sqFNhyBSb/RzpLQPWbz91deyHf2r/5+kg8rCQtp9yRGIgDGBTX9lFod82fP1zHNOn0RL9I3o61XIS4zUcZxMONLPmMefktYbH7YVIUdWrRfeWAxCGcZhhmpco36gZaDUrL03bGaWsISfvdmI6KzyQIh6z5b9xbYLX3BYiiazPAg+mcNHSCfzXfoELhjzlDzvrFCJ5QmgMwboQ26eZO7ETb5yVgAuEqrpEuMiE4HFMyYy2h18TAcFjsfnEWh8PgN6VUPyeIS7FtmTwfGD4sXfSj1h4gW2hpb/D7WENg62itnb7YS+Pk9WouXGRTyc0dM8aChe50ZXA2idtJhXEa9t3vDDjcoEIVphMi3Rl+gxvkrSOKcfvHFJfDqy2qVnWZ+9lOD+Lh+W7X3CiIRHKKATHClQMZGdz13iGsS5IBEtseQIs3Bege5O+v/59r003xXNqfo74g53ZqHROTzsW8eefaJ2aa29cS2au7t8DxtL4JGXntkqdoFjBRceNZwmQHoVet3bQ5olN5HKK0HMH1rUDwXSb5ePEWyy6SV8NvY9fyyDC+WRRWIV5prNMx26yltmwQyu6oANzuXOwyfhjyrZ/nkn52UmjEZ7c822nQSwLBqUX6yKU+5rnl+uc4InxqYRNbGCiok568Qyar5YK89vlPocEjU4fW/Y7TFfihils26S29626BAAChAq3E2VI6L7PvOhbYC2jYf8FlBPfDolaVtO17s4MYiCQdu3K9htZ6ssM5o3lZ3S5b10OBE2xwmptb2IWaDliitCMNFGav93CbUkTBURbgNBOyhPoe8Ydnb8dvzi9MVpHf6bNWaszhLpJxhzRU0S4I/lYkpZzXNWnfjaiw2eM5ZbkHCgTOsOoXqMQNBcWOKQipWWgngdiLT9HsVLSV1avfsMWX1sW2VyqaVE3EDw/4+EGVXCDPOloM3VY30083imc15gXvYWdQsOkviw7021havnNbkQHk2+JPcxzqDVoDb8o93VAWqMiRm5vFsvzhiTyXYxtV7nT6vAAoX/aynrl+75pumK4mh98zG/mYsiMs2PiAiwJ9QmaU4ar6x06FE+Yzt7+K4MBlTLhNEIoKqRgfCTtXH9gyiGr6Co685vJbM9ItNS3G1qRKxf7FVlJ6+quZksdtYnSlbnYyxdzWJSpYtsdM4SeeDSE9VMJUBv2SDtYOUIEQ+YNkbsNxNL5muINuoisARNxVIyfffX0wNGrC3gFLJjrpfN4+XgoiTwz21qLieKqH6qBo2oLByE/jtPVPVDjQcSH8XjFoIUGDhkln5w5qxQbg01hsqMh0j2pp6rnOIdRAuNVNjjt9EucePxb+UqkR9wvLbkDQwELltVuliYrVuWcPAD+7zkplbOzt2ppPoTyolyTakH/gzrurW5NhzW02Q+URVHkEo4aH/d5pACY9Bx3ffM1ah6Khg/KADpYxdsxo+u2cCoCVeEKPMh0D7pBTD0kcm5oUex5VmMAm/BedWg0pB32pbKKRNeShc91gJEUSjw3qOxlEt/b2BiST/pGnU4MD3N5476dMXZnFLaQ+n8pg4RTVFdP+kQ0Y0HaickT6FXErysmo8F/I06hfvHjmAFdg8rQrB8sWpTAAPnP9mIyvSl6IB7fyw4ueNoi6lBveT01qJT00eYQKUcJEzLHRpgg==" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="FBAD0913" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="I0WKu7SOS5+uk9RYtEIYm+tNwrZ9drpTP2GcjLO992JtVEPczR/V9Z0AFcls6wk06KhjfDzk8WIDoJk1yGgHW+tYR/LRhDMUJmJLIElOdJmNXek2gACAtl9BirS5N9VC0sExbUNckKaN/LdzyOYECA9WoG5WG0i2lUPpotueiNE=" />
+         <input type="hidden" name="ctl00$csrfTokenField" id="csrfTokenField" value="ZnYfzwcGrb84pFYB5Zq1+zqBem13XXDeAEft7pZlOnY=" />
+        <div class="app-wrapper">
+            <header class="main-header">
+                
+                
+
+
+<style>
+    /*.content, .container {
+        min-height: unset;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }*/
+
+    /* Hide the images by default */
+    .mySlides {
+        display: none;
+    }
+
+    /* Next & previous buttons */
+    .prev, .next {
+        cursor: pointer;
+        position: absolute;
+        top: 50%;
+        width: auto;
+        margin-top: -22px;
+        padding: 16px;
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+        transition: 0.6s ease;
+        border-radius: 3px 0 0 3px;
+        user-select: none;
+    }
+
+    /* Position the "next button" to the right */
+    
+      .next {
+        left: 0;
+        border-radius: 0 3px 3px 0;
+    }
+   
+
+    /* On hover, add a black background color with a little bit see-through */
+    .prev:hover, .next:hover {
+        background-color: rgba(0,0,0,0.8);
+    }
+
+    /* Caption text */
+    /*.text {
+        color: #f2f2f2;
+        font-size: 15px;
+        padding: 8px 12px;
+        position: absolute;
+        bottom: 8px;
+        width: 100%;
+        text-align: center;
+    }*/
+
+    /* Number text (1/3 etc) */
+    /*.numbertext {
+        color: #f2f2f2;
+        font-size: 12px;
+        padding: 8px 12px;
+        position: absolute;
+        top: 0;
+    }*/
+
+    /* The dots/bullets/indicators */
+    .dot {
+        cursor: pointer;
+        height: 15px;
+        width: 15px;
+        margin: 0 2px;
+        background-color: #717171;
+        border-radius: 50%;
+        display: inline-block;
+        transition: background-color 0.6s ease;
+    }
+
+    .active-dot, .dot:hover {
+        background-color: #bbb;
+    }
+
+    /* Fading animation */
+    .fade-slide {
+        animation-name: fadeImage;
+        animation-duration: 1s;
+    }
+
+    @keyframes fadeImage {
+        from {opacity: .4}
+        to {opacity: 1}
+    }
+</style>
+
+<div id="mainSlider_sliderContainer" class="slideshow-container" Width="100%" style="position: relative;">
+    <!-- Full-width images with number and caption text -->
+    
+            <div class="mySlides fade-slide">
+                
+                <img src=/Images/Header/Cam2_14050907123000_fa.jpg style="width:100%">
+                
+            </div>
+        
+
+    <!-- Next and previous buttons -->
+    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+</div>
+<div class="slideshow-dots" style="text-align:center; position:inherit; top:-20px; width:100%; height:0;" id="sliderDots" >
+    
+            <span class="dot" onclick="currentSlide(0 + 1)"></span>
+        
+</div>
+
+<script type="text/javascript">
+    let slideIndex = 1;
+    let sliderTimeout;
+    $(document).ready(function () {
+        showSlides();
+
+        //$('.main-sidebar').css('padding-top', '328px');
+        $(window).ready(function () {
+            setTimeout(() => {
+                //width = 397, 3 lines
+                //width = 357, 4 lines
+                //var dw = $(document).width();
+                var w = $(window).width();
+                //console.log(dw, w);
+                var mh = 50;
+                if (w <= 405) mh = 100;
+                if (w <= 357) mh = 150;
+                if (w <= 227) mh = 200;
+                var sh = $("#mainSlider_sliderContainer").height();
+                //if (sh > 100) {
+                //    document.getElementById("mainSlider_sliderContainer").style.disply = "none";
+                //    clearTimeout(sliderTimeout);
+                //    sh = 0;
+                //}
+                var h = sh + mh;
+                $('.main-sidebar').css('padding-top', h.toString() + 'px');
+            }, 500);
+        });
+        
+
+        $(window).resize(function () {
+            //var dw = $(document).width();
+            var w = $(window).width();
+            //console.log(dw, w);
+            var mh = 50;
+            if (w <= 405) mh = 100;
+            if (w <= 357) mh = 150;
+            if (w <= 227) mh = 200;
+
+            var h = $("#mainSlider_sliderContainer").height() + mh;
+            $('.main-sidebar').css('padding-top', h.toString() + 'px');
+        });
+
+        $('#mainSlider_sliderContainer').mouseenter(function () {
+            //console.log("in");
+            clearTimeout(sliderTimeout);
+        });
+
+        $('#mainSlider_sliderContainer').mouseleave(function () {
+            //console.log("out");
+            clearTimeout(sliderTimeout);
+            showSlides();
+        });
+    });
+
+    // Next/previous controls
+    function plusSlides(n) {
+        slideIndex += n;
+        clearTimeout(sliderTimeout);
+        showSlides();
+    }
+
+    // Thumbnail image controls
+    function currentSlide(n) {
+        slideIndex = n;
+        clearTimeout(sliderTimeout);
+        showSlides();
+    }
+
+    function showSlides() {
+        let i;
+        let slides = document.getElementsByClassName("mySlides");
+        //console.log(slides);
+
+        if (slides.length > 0) {
+            //console.log(document.getElementsByClassName("slideshow-container"));
+            //console.log(document.getElementsByClassName("slideshow-dots"));
+
+            document.getElementsByClassName("slideshow-container")[0].style.display = "block";
+            document.getElementsByClassName("slideshow-dots")[0].style.display = "block";
+
+            let dots = document.getElementsByClassName("dot");
+            if (slideIndex > slides.length) { slideIndex = 1 }
+            if (slideIndex < 1) { slideIndex = slides.length }
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            for (i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active-dot", "");
+            }
+            //console.log(slideIndex);
+            slides[slideIndex - 1].style.display = "block";
+            dots[slideIndex - 1].className += " active-dot";
+        }
+        else {
+            document.getElementsByClassName("slideshow-container")[0].style.display = "none";
+            document.getElementsByClassName("slideshow-dots")[0].style.display = "none";
+        }
+
+        sliderTimeout = setTimeout(() => {
+            slideIndex++;
+            showSlides();
+        }, 5000);
+    }
+</script>
+
+
+                <nav class="app-header navbar navbar-expand skin-blue">
+                    <div class="container">
+                        <div class="navbar-header">
+                            <a href="http://air.tehran.ir" class="navbar-brand"><b>شرکت کنترل کیفیت هوا</b></a>
+                            <button type="button" class="navbar-toggle collapsed" data-bs-toggle="collapse" data-target="#navbar-collapse">
+                                <i class="fa fa-bars"></i>
+                            </button>
+                        </div>
+                        <div class="collapse navbar-collapse pull-right" id="navbar-collapse" style="margin-right: 5px">
+                            <ul class="nav navbar-nav">
+                                <li><a href="/home/home.aspx">خانه </a></li><li class="nav-item dropdown"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">اطلاعات روزانه</a> <ul class="dropdown-menu" role="menu"><li><a href="/home/OnlineAQI.aspx">شاخص آنلاین</a></li><li><a href="/home/AQITable.aspx">جدول شاخص روزانه</a></li><li><a href="/home/AQI.aspx">شاخص 24 ساعت گذشته</a></li>  </ul></li><li class="nav-item dropdown"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">آرشیو</a> <ul class="dropdown-menu" role="menu"><li><a href="/home/DaiyAQIArchive.aspx">آرشیو گزارشات روزانه</a></li><li><a href="/home/DataArchive.aspx">آرشیو غلظت آلاینده ها</a></li><li><a href="/home/AQIArchive.aspx">آرشیو شاخص کیفیت هوا</a></li><li><a href="/home/AirQuality.aspx">نمودارهای شاخص کیفیت هوا</a></li><li><a href="/home/stationInfo.aspx">اطلاعات ایستگاه ها</a></li><li><a href="/archive/request.aspx">درخواست آرشیو داده</a></li>  </ul></li><li class="nav-item dropdown"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">تماس با ما</a> <ul class="dropdown-menu" role="menu"><li><a href="/home/ContactUs.aspx">تماس با ما</a></li><li><a href="/home/Feedback.aspx">نظرات و پیشنهادات</a></li>  </ul></li>
+                            </ul>
+                        </div>
+
+
+                        <div class="navbar-custom-menu">
+                            <ul class="nav navbar-nav">
+                                <li class="nav-item dropdown messages-menu">
+                                    <span id="lblDate" class="btn" style="font-size: 8pt; margin-top: 10px; color: white">شنبه 1405/09/07</span>
+                                    <span id="lblLocation" class="btn" style="font-size: 8pt; margin-top: 10px; color: white">زمان به وقت تهران</span>
+                                </li>
+
+                                <li class="nav-item dropdown messages-menu">
+                                    <input type="button" name="ctl00$lbtnCulture" value="En" onclick="javascript:__doPostBack(&#39;ctl00$lbtnCulture&#39;,&#39;&#39;)" id="lbtnCulture" class="btn btn-info" style="font-size: 8pt; margin-top: 10px;" />
+                                </li>
+                                <li class="nav-item dropdown user user-menu">
+                                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
+                                        <img id="UserImage1" class="user-image" alt="User Image" src="/Images/guest.png" />
+                                        <span id="lblUsername1" class="hidden-xs">کاربر مهمان</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li class="user-header">
+                                            <img id="UserImage2" class="img-circle" alt="User Image" src="/Images/guest.png" />
+                                            <p>
+                                                <span id="lblUsername2">کاربر مهمان</span>
+                                                <small>
+                                                    <span id="lblMemberDate"></span></small>
+                                            </p>
+                                        </li>
+
+                                        <li class="user-footer">
+                                            <div class="pull-left">
+                                                <a id="lnkLogin" tabindex="100" OnClick="lbtnClick_Click" class="btn btn-default btn-flat" href="/UserMgm/Login.aspx">ورود</a>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="container">
+                    <section class="content-header">
+                        <div class="row">
+                            <div class="pull-right">
+                                <h4 id="PageTitleHeader"><i class="fa fa-archive"></i><span class="pagetitleheader">آرشیو</span><span class="pagetitleheader"><i class="fa fa-angle-double-left"></i> اطلاعات ایستگاه ها</span></h4>
+                            </div>
+                            <div class="pull-left">
+                                <h4>
+                                    <a href="http://air.tehran.ir" style="padding: 5px"><i class="fa fa-internet-explorer"></i><span class="pagetitleheader">سایت شرکت کنترل کیفیت هوا </span></a>
+                                    <a href="http://noise.tehran.ir/" style="padding: 5px"><i class="fa fa-microphone"></i><span class="pagetitleheader">سامانه برخط آلودگی صدا  </span></a>
+                                </h4>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="content">
+                        
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <span id="ContentPlaceHolder1_Label2">اطلاعات ایستگاهها</span>
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="box-body box-success table-responsive">
+                    <div>
+	<table class="table table-hover" cellspacing="0" cellpadding="4" id="ContentPlaceHolder1_grd" width="100%">
+		<tr>
+			<th scope="col">ایستگاه</th><th scope="col">منطقه</th><th scope="col">تاریخ تاسیس</th>
+		</tr><tr>
+			<td>اتوبان.محلاتی.منطقه14</td><td>14</td><td>
+                                    1389/01/01
+                                </td>
+		</tr><tr>
+			<td>اقدسیه.منطقه1</td><td>1</td><td>
+                                    1379/01/01
+                                </td>
+		</tr><tr>
+			<td>پارک.رز.منطقه22</td><td>22</td><td>
+                                    1396/12/01
+                                </td>
+		</tr><tr>
+			<td>پونک.منطقه5</td><td>5</td><td>
+                                    1386/04/01
+                                </td>
+		</tr><tr>
+			<td>پیروزی.منطقه13</td><td>13</td><td>
+                                    1390/01/01
+                                </td>
+		</tr><tr>
+			<td>تربیت.مدرس.منطقه6</td><td>6</td><td>
+                                    1391/01/01
+                                </td>
+		</tr><tr>
+			<td>تست</td><td>0</td><td>
+                                    1402/12/26
+                                </td>
+		</tr><tr>
+			<td>دروس.منطقه3</td><td>3</td><td>
+                                    1389/01/01
+                                </td>
+		</tr><tr>
+			<td>ستاد.بحران.منطقه7</td><td>7</td><td>
+                                    1390/01/01
+                                </td>
+		</tr><tr>
+			<td>شادآباد.منطقه18</td><td>18</td><td>
+                                    1390/01/01
+                                </td>
+		</tr><tr>
+			<td>شریف.منطقه2</td><td>2</td><td>
+                                    1391/03/01
+                                </td>
+		</tr><tr>
+			<td>شهر.ری.منطقه20</td><td>20</td><td>
+                                    1384/01/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.مرکز.منطقه12</td><td>12</td><td>
+                                    1400/11/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه.2</td><td>2</td><td>
+                                    1392/01/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه.4</td><td>4</td><td>
+                                    1388/01/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه10</td><td>10</td><td>
+                                    1388/07/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه11</td><td>11</td><td>
+                                    1388/01/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه16</td><td>16</td><td>
+                                    1388/01/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه17</td><td>17</td><td>
+                                    1404/11/21
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه19</td><td>19</td><td>
+                                    1388/01/01
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه21</td><td>21</td><td>
+                                    1391/01/16
+                                </td>
+		</tr><tr>
+			<td>شهرداری.منطقه22</td><td>22</td><td>
+                                    1396/12/13
+                                </td>
+		</tr><tr>
+			<td>صدر.منطقه3</td><td>3</td><td>
+                                    1394/09/01
+                                </td>
+		</tr><tr>
+			<td>فرهنگسرای.خاوران.منطقه15</td><td>&nbsp;</td><td>
+                                    1404/11/21
+                                </td>
+		</tr><tr>
+			<td>گلبرگ.منطقه8</td><td>8</td><td>
+                                    1387/01/01
+                                </td>
+		</tr><tr>
+			<td>مسعودیه.منطقه15</td><td>15</td><td>
+                                    1392/08/01
+                                </td>
+		</tr><tr>
+			<td>میدان.فتح.منطقه9</td><td>9</td><td>
+                                    1389/01/01
+                                </td>
+		</tr><tr>
+			<td>وردآورد.منطقه22</td><td>22</td><td>
+                                    1402/09/18
+                                </td>
+		</tr><tr>
+			<td>کتابخانه.ملی.منطقه3</td><td>3</td><td>
+                                    1404/11/21
+                                </td>
+		</tr>
+	</table>
+</div>
+                </div>
+                <div class="box-footer">
+                    <div class="pull-left">
+                        <input type="image" name="ctl00$ContentPlaceHolder1$ImageButtonExcel" id="ContentPlaceHolder1_ImageButtonExcel" src="../Images/Excel.JPG" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+                    </section>
+                </div>
+            </div>
+            <footer class="main-footer">
+                <center>
+                    <strong>&copy; تمام حقوق این سایت متعلق به شرکت کنترل کیفیت هوای تهران است.
+                    </strong>
+                    <br />
+                    طراحی ، توسعه و پشتیبانی <a href="http://sdra.co.ir/">شرکت رهپویان افلاک </a>
+                </center>
+            </footer>
+        </div>
+         
+    </form>
+
+    <script src="/LTE/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/Scripts/Highcharts/highcharts.min.js"></script>
+    <script src="/Scripts/Highcharts/highcharts-3d.min.js"></script>
+    <script src="/Scripts/Validation.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7WFTYSSVK1"></script>
+
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-7WFTYSSVK1', { cookie_flags: 'SameSite=None;Secure' });
+    </script>
+
+    <script>
+        $(document).ajaxSend(function (event, xhr, options) {
+            var token = document.getElementsByName("ctl00$csrfTokenField")[0].value
+            if (token) {
+                xhr.setRequestHeader('X-CSRF-TOKEN', token);
+            }
+        });
+    </script>
+    
+    
+</body>
+</html>
+

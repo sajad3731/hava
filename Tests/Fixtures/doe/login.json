@@ -1,0 +1,5 @@
+{
+  "access_token": "SAMPLE_BEARER_TOKEN_FOR_FIXTURE_TESTS",
+  "token_type": "bearer",
+  "expires_in": 1799
+}

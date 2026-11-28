@@ -1,0 +1,290 @@
+[
+  {
+    "stationId": 42,
+    "stationName_En": "Isfahan University of Medical Sciences",
+    "stationName_Fa": "دانشگاه علوم پزشکی اصفهان",
+    "latitude": 32.611,
+    "longitude": 51.66,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 43,
+    "stationName_En": "Ahmad abad",
+    "stationName_Fa": "احمد آباد",
+    "latitude": 32.661635,
+    "longitude": 51.702495,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 122,
+    "stationName_En": "kharazi",
+    "stationName_Fa": "خرازی",
+    "latitude": 32.657834,
+    "longitude": 51.64649,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 123,
+    "stationName_En": "Roudaki",
+    "stationName_Fa": "رودکی",
+    "latitude": 32.629484,
+    "longitude": 51.6357453,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 125,
+    "stationName_En": "Mobareke",
+    "stationName_Fa": "مبارکه",
+    "latitude": 32.344812,
+    "longitude": 51.505919,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 126,
+    "stationName_En": "Parvin",
+    "stationName_Fa": "پروین",
+    "latitude": 32.694192,
+    "longitude": 51.708666,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 127,
+    "stationName_En": "osrandari",
+    "stationName_Fa": "استانداری اصفهان",
+    "latitude": 32.6562118,
+    "longitude": 51.6707195,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 129,
+    "stationName_En": "Khomeini Shahr",
+    "stationName_Fa": "خمینی شهر",
+    "latitude": 32.695456,
+    "longitude": 51.516697,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 130,
+    "stationName_En": "Najaf Abad",
+    "stationName_Fa": "نجف آباد",
+    "latitude": 32.633439,
+    "longitude": 51.367934,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 203,
+    "stationName_En": "shahin shahr",
+    "stationName_Fa": "شاهین‌ شهر",
+    "latitude": 32.861139,
+    "longitude": 51.550008,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 204,
+    "stationName_En": "ZarinShahr",
+    "stationName_Fa": "زرین‌شهر",
+    "latitude": 32.390456,
+    "longitude": 51.365999,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 206,
+    "stationName_En": "Kashan – Kashani Crossroads",
+    "stationName_Fa": "کاشان – چهار راه کاشانی",
+    "latitude": 33.987,
+    "longitude": 51.442,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 346,
+    "stationName_En": "Enghelab",
+    "stationName_Fa": "انقلاب",
+    "latitude": 32.645372,
+    "longitude": 51.669937,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 347,
+    "stationName_En": "Kave",
+    "stationName_Fa": "کاوه",
+    "latitude": 32.709095,
+    "longitude": 51.675905,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 348,
+    "stationName_En": "Mirza Taher",
+    "stationName_Fa": "میرزا طاهر",
+    "latitude": 32.64945,
+    "longitude": 51.619606,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 349,
+    "stationName_En": "Rehnan",
+    "stationName_Fa": "رهنان",
+    "latitude": 32.683852,
+    "longitude": 51.600984,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 350,
+    "stationName_En": "Kerd abad",
+    "stationName_Fa": "کردآباد",
+    "latitude": 32.649793,
+    "longitude": 51.738015,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 351,
+    "stationName_En": "Feiz",
+    "stationName_Fa": "فیض",
+    "latitude": 32.625589,
+    "longitude": 51.685997,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 352,
+    "stationName_En": "25th Aban",
+    "stationName_Fa": "25 آبان",
+    "latitude": 32.67975,
+    "longitude": 51.67233,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 353,
+    "stationName_En": "Farshadi",
+    "stationName_Fa": "فرشادی",
+    "latitude": 32.654375,
+    "longitude": 51.677525,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 354,
+    "stationName_En": "Veldan",
+    "stationName_Fa": "ولدان",
+    "latitude": 32.677945,
+    "longitude": 51.620618,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 392,
+    "stationName_En": "Sepahan Shahr",
+    "stationName_Fa": "سپاهان شهر",
+    "latitude": 32.54844,
+    "longitude": 51.67854,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 393,
+    "stationName_En": "Sanati University",
+    "stationName_Fa": "دانشگاه صنعتی",
+    "latitude": 32.74635,
+    "longitude": 51.55562,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 394,
+    "stationName_En": "Zamzam Park",
+    "stationName_Fa": "پارک زمزم",
+    "latitude": 32.620324,
+    "longitude": 51.622407,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 395,
+    "stationName_En": "Zeynabiye",
+    "stationName_Fa": "زینبیه",
+    "latitude": 32.71094,
+    "longitude": 51.72463,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 396,
+    "stationName_En": "Ghahjavarestan",
+    "stationName_Fa": "قهجاورستان",
+    "latitude": 32.702409,
+    "longitude": 51.838476,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 449,
+    "stationName_En": "Kashan University of Medical Sciences",
+    "stationName_Fa": "علوم پزشکی کاشان",
+    "latitude": 33.987163,
+    "longitude": 51.442728,
+    "stateId": 6,
+    "ownerId": 11
+  },
+  {
+    "stationId": 486,
+    "stationName_En": "hospital sahabolzaman",
+    "stationName_Fa": "بیمارستان صاحب الزمان شهرضا",
+    "latitude": 32.010385,
+    "longitude": 51.852677,
+    "stateId": 6,
+    "ownerId": 11
+  },
+  {
+    "stationId": 562,
+    "stationName_En": "Valiasr Square, Kashan",
+    "stationName_Fa": "کاشان میدان ولیعصر",
+    "latitude": 34.002,
+    "longitude": 51.438,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 577,
+    "stationName_En": "East - Qahhab axis",
+    "stationName_Fa": "محور شرق - منطقه قهاب",
+    "latitude": 32.676,
+    "longitude": 51.951,
+    "stateId": 6,
+    "ownerId": 1
+  },
+  {
+    "stationId": 588,
+    "stationName_En": "Western Baharestan",
+    "stationName_Fa": "بهارستان غربی",
+    "latitude": 32.7159,
+    "longitude": 51.6329,
+    "stateId": 6,
+    "ownerId": 7
+  },
+  {
+    "stationId": 589,
+    "stationName_En": "Mahmudabad, Montazeri Residential Complex",
+    "stationName_Fa": "محمود آباد شهرک منتظری",
+    "latitude": 32.77,
+    "longitude": 51.556,
+    "stateId": 6,
+    "ownerId": 1
+  }
+]

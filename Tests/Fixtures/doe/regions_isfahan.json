@@ -1,0 +1,68 @@
+[
+  {
+    "regionId": 120,
+    "regionName_En": "Dolatabad",
+    "regionName_Fa": "دولت آباد ",
+    "stateId": 6
+  },
+  {
+    "regionId": 170,
+    "regionName_En": "ghahjavarestan",
+    "regionName_Fa": "قهجاورستان",
+    "stateId": 6
+  },
+  {
+    "regionId": 6,
+    "regionName_En": "Isfahan",
+    "regionName_Fa": "اصفهان",
+    "stateId": 6
+  },
+  {
+    "regionId": 113,
+    "regionName_En": "Kashan",
+    "regionName_Fa": "کاشان",
+    "stateId": 6
+  },
+  {
+    "regionId": 58,
+    "regionName_En": "Khomeini Shahr",
+    "regionName_Fa": "خمینی شهر",
+    "stateId": 6
+  },
+  {
+    "regionId": 112,
+    "regionName_En": "lenjan",
+    "regionName_Fa": "لنجان",
+    "stateId": 6
+  },
+  {
+    "regionId": 56,
+    "regionName_En": "Mobareke",
+    "regionName_Fa": "مبارکه",
+    "stateId": 6
+  },
+  {
+    "regionId": 59,
+    "regionName_En": "NajafAbad",
+    "regionName_Fa": "نجف آباد",
+    "stateId": 6
+  },
+  {
+    "regionId": 57,
+    "regionName_En": "Sejzi",
+    "regionName_Fa": "سجزی",
+    "stateId": 6
+  },
+  {
+    "regionId": 111,
+    "regionName_En": "Shahin Shahr",
+    "regionName_Fa": "شاهین شهر",
+    "stateId": 6
+  },
+  {
+    "regionId": 221,
+    "regionName_En": "shahreza",
+    "regionName_Fa": "شهرضا",
+    "stateId": 6
+  }
+]
