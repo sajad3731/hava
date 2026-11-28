@@ -1,0 +1,3 @@
+"NSLocationWhenInUseUsageDescription" = "Hava uses your location to show air quality readings from the closest official monitoring station or local source.";
+"CFBundleDisplayName" = "Hava";
+"CFBundleName" = "Hava";

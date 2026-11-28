@@ -86,7 +86,7 @@ public enum CityCatalog {
     }
 
     private static func loadCities() -> [City] {
-        guard let url = Bundle.module.url(forResource: "Cities", withExtension: "json"),
+        guard let url = HavaBundle.resourceBundle.url(forResource: "Cities", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode([City].self, from: data) else {
             return []

@@ -9,6 +9,7 @@ let package = Package(
     ],
     products: [
         .library(name: "HavaCore", targets: ["HavaCore"]),
+        .executable(name: "HavaApp", targets: ["HavaApp"]),
         .executable(name: "hava-check", targets: ["hava-check"])
     ],
     targets: [
@@ -17,6 +18,10 @@ let package = Package(
             resources: [
                 .process("Resources")
             ]
+        ),
+        .executableTarget(
+            name: "HavaApp",
+            dependencies: ["HavaCore"]
         ),
         .executableTarget(
             name: "hava-check",
