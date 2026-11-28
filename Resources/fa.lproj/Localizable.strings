@@ -22,7 +22,7 @@
 "aqi.pollutants" = "آلاینده‌ها";
 
 "menu.settings" = "تنظیمات…";
-"menu.edit_widget" = "ویرایش ویجت دسکتاپ";
+"menu.edit_widget" = "جابه‌جایی یا تغییر اندازه ویجت";
 "menu.done_editing" = "پایان ویرایش";
 "menu.show_widget" = "نمایش ویجت دسکتاپ";
 "menu.hide_widget" = "مخفی‌کردن ویجت دسکتاپ";
@@ -76,3 +76,5 @@
 "notify.unhealthy_body" = "شاخص کیفیت هوا به %@ (%@) رسید. فعالیت طولانی در فضای باز را محدود کنید.";
 "notify.improved_title" = "بهبود کیفیت هوا: %@";
 "notify.improved_body" = "شاخص کیفیت هوا به %@ (%@) بهبود یافت.";
+"edit.drag_hint" = "برای جابه‌جایی بکشید";
+"status.time_unknown" = "زمان به‌روزرسانی نامشخص";

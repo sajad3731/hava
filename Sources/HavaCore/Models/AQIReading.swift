@@ -177,6 +177,14 @@ public struct IndexSemantics: Codable, Sendable, Equatable {
         todayLabelFa: "شاخص ۲۴ ساعته (۱۱ دیروز تا ۱۱ امروز)"
     )
 
+    /// Tehran "nearest station" mode: Now is the station's own value, Today stays the official city index.
+    public static let tehranStation = IndexSemantics(
+        nowLabelEn: "Now (nearest station)",
+        nowLabelFa: "هم‌اکنون (نزدیک‌ترین ایستگاه)",
+        todayLabelEn: "Today (Tehran city 24h index, 11:00–11:00)",
+        todayLabelFa: "شاخص ۲۴ ساعته کل شهر تهران (۱۱ تا ۱۱)"
+    )
+
     public static let doeAQMS = IndexSemantics(
         nowLabelEn: "Now (12h weighted index)",
         nowLabelFa: "هم‌اکنون (میانگین وزنی ۱۲ ساعته)",
@@ -213,7 +221,8 @@ public struct AQIReading: Codable, Sendable, Equatable {
     public let isOfficial: Bool
     public let isModelEstimate: Bool
     public let semantics: IndexSemantics
-    public let observedAt: Date
+    /// When the source measured the values; nil when the source gave no usable time.
+    public let observedAt: Date?
     public let fetchedAt: Date
     public let sourceJalaliDateText: String?
     public let isStale: Bool
@@ -239,7 +248,7 @@ public struct AQIReading: Codable, Sendable, Equatable {
         isOfficial: Bool,
         isModelEstimate: Bool,
         semantics: IndexSemantics,
-        observedAt: Date,
+        observedAt: Date?,
         fetchedAt: Date = Date(),
         sourceJalaliDateText: String? = nil,
         isStale: Bool = false

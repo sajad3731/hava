@@ -61,7 +61,7 @@ public struct MenuBarPopoverView: View {
                 Button {
                     onToggleEditWidget()
                 } label: {
-                    Image(systemName: monitor.preferences.isEditingWidgets ? "checkmark.circle.fill" : "slider.horizontal.3")
+                    Image(systemName: monitor.preferences.isEditingWidgets ? "checkmark.circle.fill" : "arrow.up.and.down.and.arrow.left.and.right")
                 }
                 .help(HavaStrings.string(monitor.preferences.isEditingWidgets ? "menu.done_editing" : "menu.edit_widget", language: lang))
 
@@ -88,6 +88,7 @@ public struct MenuBarPopoverView: View {
         }
         .padding(8)
         .frame(width: 380)
+        .havaFont(.body)
         .environment(\.locale, lang.locale)
         .environment(\.layoutDirection, lang.layoutDirection)
         .sheet(isPresented: $showCityPicker) {

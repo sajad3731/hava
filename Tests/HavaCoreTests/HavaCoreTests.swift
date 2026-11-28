@@ -128,3 +128,51 @@ func cachePersistence() async throws {
     #expect(fetched?.nowAQI == 98)
     #expect(fetched?.todayAverageAQI == 101)
 }
+
+@Test("DOE duplicate station/region ids don't crash and 24h index never fills Now")
+func doeDuplicatesAndMissingNow() throws {
+    let dir = fixturesDirectory().appendingPathComponent("doe")
+    let rows = try DOEParser.parseAQIRows(Data(contentsOf: dir.appendingPathComponent("aqi_isfahan.json")))
+    let stations = try DOEParser.parseStations(Data(contentsOf: dir.appendingPathComponent("stations_isfahan.json")))
+    let regions = try DOEParser.parseRegions(Data(contentsOf: dir.appendingPathComponent("regions_isfahan.json")))
+    let req = CityCatalog.find(byName: "Isfahan")!.toRequest()
+
+    let duplicated = try DOEParser.buildReading(rows: rows, stations: stations + stations, regions: regions + regions, request: req)
+    #expect(duplicated.nowAQI == 147)
+
+    let noNowRows = rows.map { row in
+        DOEAQIRowDTO(id: row.id, stateId: row.stateId, regionId: row.regionId, stationId: row.stationId,
+                     co: row.co, o3: row.o3, nO2: row.nO2, sO2: row.sO2, pM10: row.pM10, pM2_5: row.pM2_5,
+                     aqi: nil, aqI11: row.aqI11, aqI11Last: row.aqI11Last, date: row.date)
+    }
+    #expect(throws: ProviderError.noDataForLocation) {
+        try DOEParser.buildReading(rows: noNowRows, stations: stations, regions: regions, request: req)
+    }
+}
+
+@Test("DOE date parsing accepts fractional seconds and zones, nil when unknown")
+func doeDateParsing() {
+    let plain = DOEParser.parseDate("2026-11-28T14:00:00")
+    #expect(plain != nil)
+    let fractional = DOEParser.parseDate("2026-11-28T14:00:00.123")
+    #expect(fractional != nil && plain != nil && abs(fractional!.timeIntervalSince(plain!)) < 1)
+    #expect(DOEParser.parseDate("2026-11-28T10:30:00Z") == plain)
+    #expect(DOEParser.parseDate("") == nil)
+    #expect(DOEParser.parseDate("not a date") == nil)
+    #expect(DOEParser.parseDate(nil) == nil)
+}
+
+@Test("Stale cache older than the maximum age is not served")
+func cacheMaximumAge() async throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hava-cache-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let cache = AQICache(directoryURL: dir)
+    let req = CityCatalog.find(byName: "Paris")!.toRequest()
+    let old = AQIReading(cityNameEn: "Paris", cityNameFa: "پاریس", countryCode: "FR", latitude: req.latitude,
+                         longitude: req.longitude, nowAQI: 80, todayAverageAQI: 82, source: .openMeteo,
+                         isOfficial: false, isModelEstimate: true, semantics: .openMeteo,
+                         observedAt: Date().addingTimeInterval(-(AQIService.maximumCacheAge + 60)))
+    await cache.save(old, for: req.cacheKey)
+    let service = AQIService(cache: cache)
+    #expect(await service.cachedReading(for: req) == nil)
+}

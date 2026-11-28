@@ -41,6 +41,7 @@ public struct SettingsView: View {
                 }
         }
         .frame(width: 520, height: 470)
+        .havaFont(.body)
         .environment(\.locale, lang.locale)
         .environment(\.layoutDirection, lang.layoutDirection)
         .onAppear {
@@ -94,7 +95,7 @@ public struct SettingsView: View {
                 if prefs.locationMode == .automatic {
                     HStack {
                         locationStatusText
-                            .font(.caption)
+                            .havaFont(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button(HavaStrings.string("settings.use_current_location", language: lang)) {
@@ -162,7 +163,7 @@ public struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(HavaStrings.string("settings.notifications", language: lang))
                         Text(HavaStrings.string("settings.notifications_help", language: lang))
-                            .font(.caption)
+                            .havaFont(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }

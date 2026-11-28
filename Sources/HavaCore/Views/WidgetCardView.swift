@@ -125,6 +125,7 @@ public struct WidgetCardView: View {
             }
         }
         .opacity(isStaleState ? 0.86 : 1.0)
+        .havaFont(.body)
         .environment(\.locale, language.locale)
         .environment(\.layoutDirection, language.layoutDirection)
         .accessibilityElement(children: .combine)
@@ -143,7 +144,7 @@ public struct WidgetCardView: View {
                             onSelectSize(fam)
                         } label: {
                             Text(shortSizeTag(fam))
-                                .font(.caption2.weight(.bold))
+                                .havaFont(.caption2, weight: .bold)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
                                 .background(
@@ -178,6 +179,22 @@ public struct WidgetCardView: View {
             .padding(.vertical, 5)
             .background(.regularMaterial, in: Capsule())
             .padding(8)
+
+            VStack {
+                Spacer()
+                Label(
+                    HavaStrings.string("edit.drag_hint", language: language),
+                    systemImage: "arrow.up.and.down.and.arrow.left.and.right"
+                )
+                .havaFont(.caption2, weight: .semibold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.bottom, 10)
+                .allowsHitTesting(false)
+            }
         }
     }
 
@@ -291,7 +308,7 @@ public struct WidgetCardView: View {
                 aqiGauge(r, size: 58)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(HavaFormatter.bandName(for: r, language: language))
-                        .font(.caption.weight(.semibold))
+                        .havaFont(.caption, weight: .semibold)
                         .foregroundStyle(AQITheme.badgeTextColor(for: r.band, colorScheme: colorScheme))
                         .lineLimit(2)
                         .minimumScaleFactor(0.75)
@@ -305,7 +322,7 @@ public struct WidgetCardView: View {
             HStack(spacing: 4) {
                 if isStale || r.isStale {
                     Image(systemName: "clock.badge.exclamationmark")
-                        .font(.caption2)
+                        .havaFont(.caption2)
                 }
                 Text(HavaFormatter.relativeAge(from: r.observedAt, language: language))
                     .lineLimit(1)
@@ -313,10 +330,10 @@ public struct WidgetCardView: View {
                 Spacer(minLength: 2)
                 if r.isModelEstimate {
                     Image(systemName: "waveform.path.ecg")
-                        .font(.caption2)
+                        .havaFont(.caption2)
                 }
             }
-            .font(.caption2)
+            .havaFont(.caption2)
             .foregroundStyle(.secondary)
         }
     }
@@ -333,7 +350,7 @@ public struct WidgetCardView: View {
                             HStack(spacing: 5) {
                                 bandIcon(r.band)
                                 Text(HavaFormatter.bandName(for: r, language: language))
-                                    .font(.subheadline.weight(.semibold))
+                                    .havaFont(.subheadline, weight: .semibold)
                                     .foregroundStyle(AQITheme.badgeTextColor(for: r.band, colorScheme: colorScheme))
                                     .lineLimit(2)
                                     .minimumScaleFactor(0.82)
@@ -349,7 +366,7 @@ public struct WidgetCardView: View {
                 if !r.hourlyHistory.isEmpty {
                     VStack(alignment: .trailing, spacing: 4) {
                         Text(HavaStrings.string("aqi.hourly_trend", language: language))
-                            .font(.caption2.weight(.medium))
+                            .havaFont(.caption2, weight: .medium)
                             .foregroundStyle(.secondary)
                         sparkline(r.hourlyHistory)
                             .frame(width: 118, height: 82)
@@ -378,7 +395,7 @@ public struct WidgetCardView: View {
                     todayAndTrendRow(r)
 
                     Text(language.isPersian ? r.band.healthTipFa : r.band.healthTipEn)
-                        .font(.caption)
+                        .havaFont(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -389,7 +406,7 @@ public struct WidgetCardView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(HavaStrings.string("aqi.hourly_trend", language: language))
-                            .font(.caption2.weight(.semibold))
+                            .havaFont(.caption2, weight: .semibold)
                             .foregroundStyle(.secondary)
                         Spacer()
                         if let forecast = r.tomorrowForecast {
@@ -398,7 +415,7 @@ public struct WidgetCardView: View {
                                 Text(HavaFormatter.integer(forecast.averageAQI, language: language))
                                     .fontWeight(.semibold)
                             }
-                            .font(.caption2.weight(.medium))
+                            .havaFont(.caption2, weight: .medium)
                             .foregroundStyle(.secondary)
                         }
                     }
@@ -411,7 +428,7 @@ public struct WidgetCardView: View {
                         "\(HavaStrings.string("aqi.tomorrow", language: language)): \(HavaFormatter.integer(forecast.averageAQI, language: language))",
                         systemImage: "calendar"
                     )
-                    .font(.caption)
+                    .havaFont(.caption)
                     .foregroundStyle(.secondary)
                 }
             }
@@ -424,7 +441,7 @@ public struct WidgetCardView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(language.isPersian ? "\(r.semantics.nowLabelFa) · \(r.semantics.todayLabelFa)" : "\(r.semantics.nowLabelEn) · \(r.semantics.todayLabelEn)")
-                    .font(.caption2)
+                    .havaFont(.caption2)
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -438,18 +455,18 @@ public struct WidgetCardView: View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 4) {
                 Text(HavaFormatter.cityName(for: r, language: language))
-                    .font(compact ? .subheadline.weight(.semibold) : .headline.weight(.semibold))
+                    .havaFont(compact ? .subheadline : .headline, weight: .semibold)
                     .lineLimit(1)
                 if r.isModelEstimate {
                     Image(systemName: "waveform.path.ecg")
-                        .font(.caption2)
+                        .havaFont(.caption2)
                         .foregroundStyle(.secondary)
                         .help(HavaStrings.string("aqi.estimate_not_official", language: language))
                 }
             }
             if let st = HavaFormatter.stationName(for: r, language: language) {
                 Text(st)
-                    .font(.caption2)
+                    .havaFont(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -462,7 +479,7 @@ public struct WidgetCardView: View {
             EmptyView()
         } currentValueLabel: {
             Text(HavaFormatter.integer(r.nowAQI, language: language))
-                .font(.system(size: size * 0.34, weight: .bold, design: .rounded))
+                .havaFont(size: size * 0.34, weight: .bold, design: .rounded)
                 .monospacedDigit()
                 .minimumScaleFactor(0.75)
                 .contentTransition(.numericText(value: Double(r.nowAQI)))
@@ -479,7 +496,7 @@ public struct WidgetCardView: View {
     @ViewBuilder
     private func bandIcon(_ band: AQIBand) -> some View {
         let img = Image(systemName: band.symbolName)
-            .font(.subheadline.weight(.semibold))
+            .havaFont(.subheadline, weight: .semibold)
             .foregroundStyle(AQITheme.badgeTextColor(for: band, colorScheme: colorScheme))
         if reduceMotion {
             img
@@ -492,7 +509,7 @@ public struct WidgetCardView: View {
         HStack(spacing: 5) {
             bandIcon(r.band)
             Text(HavaFormatter.bandName(for: r, language: language))
-                .font(.caption.weight(.semibold))
+                .havaFont(.caption, weight: .semibold)
                 .lineLimit(1)
         }
         .foregroundStyle(AQITheme.badgeTextColor(for: r.band, colorScheme: colorScheme))
@@ -511,7 +528,7 @@ public struct WidgetCardView: View {
                         .fontWeight(.semibold)
                         .monospacedDigit()
                 }
-                .font(compact ? .caption2 : .caption)
+                .havaFont(compact ? .caption2 : .caption)
                 .help(language.isPersian ? r.semantics.todayLabelFa : r.semantics.todayLabelEn)
             }
 
@@ -522,7 +539,7 @@ public struct WidgetCardView: View {
                         Text(HavaFormatter.integer(abs(delta), language: language))
                     }
                 }
-                .font(.caption2.weight(.semibold))
+                .havaFont(.caption2, weight: .semibold)
                 .foregroundStyle(delta > 0 ? Color.orange : Color.green)
             }
         }
@@ -589,11 +606,11 @@ public struct WidgetCardView: View {
             ForEach(pollutants.prefix(6)) { p in
                 HStack(spacing: 3) {
                     Text(p.kind.symbolText)
-                        .font(.caption2.weight(p.isDominant ? .bold : .medium))
+                        .havaFont(.caption2, weight: p.isDominant ? .bold : .medium)
                         .lineLimit(1)
                     Spacer(minLength: 2)
                     Text(formatPollutant(p))
-                        .font(.caption2.weight(.semibold))
+                        .havaFont(.caption2, weight: .semibold)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -644,14 +661,16 @@ public struct WidgetCardView: View {
                 Image(systemName: "clock.badge.exclamationmark")
             }
 
-            let timeText = compact
-                ? HavaFormatter.relativeAge(from: r.observedAt, language: language)
-                : "\(HavaFormatter.relativeAge(from: r.observedAt, language: language)) · \(r.sourceJalaliDateText ?? HavaFormatter.shortDate(r.observedAt, language: language, timeZone: r.countryCode == "IR" ? ParsingHelpers.tehranTimeZone : nil))"
+            let ageText = HavaFormatter.relativeAge(from: r.observedAt, language: language)
+            let dateText = r.sourceJalaliDateText ?? r.observedAt.map {
+                HavaFormatter.shortDate($0, language: language, timeZone: r.countryCode == "IR" ? ParsingHelpers.tehranTimeZone : nil)
+            }
+            let timeText = compact ? ageText : (dateText.map { "\(ageText) · \($0)" } ?? ageText)
             Text(timeText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .font(.caption2)
+        .havaFont(.caption2)
         .foregroundStyle(.secondary)
     }
 
@@ -666,10 +685,10 @@ public struct WidgetCardView: View {
     private var needsLocationView: some View {
         VStack(spacing: 10) {
             Image(systemName: "location.slash")
-                .font(.title2)
+                .havaFont(.title2)
                 .foregroundStyle(.secondary)
             Text(HavaStrings.string("status.location_needed", language: language))
-                .font(.caption)
+                .havaFont(.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             Button(HavaStrings.string("status.choose_city", language: language), action: onPickCity)
@@ -682,12 +701,12 @@ public struct WidgetCardView: View {
     private func errorView(message: String) -> some View {
         VStack(spacing: 8) {
             Image(systemName: "wifi.exclamationmark")
-                .font(.title2)
+                .havaFont(.title2)
                 .foregroundStyle(.secondary)
             Text(HavaStrings.string("status.unavailable", language: language))
-                .font(.subheadline.weight(.semibold))
+                .havaFont(.subheadline, weight: .semibold)
             Text(message)
-                .font(.caption2)
+                .havaFont(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
@@ -763,7 +782,7 @@ private struct ShimmerLoadingSkeleton: View {
                         .fill(.quaternary)
                         .frame(width: sizeFamily == .small ? 70 : 120, height: 14)
                     Text(loadingText)
-                        .font(.caption)
+                        .havaFont(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }

@@ -86,7 +86,7 @@ struct HavaCheckCLI {
             print("  Dominant:   \(r.dominantPollutant?.symbolText ?? "N/A")")
             print("  Source:     \(r.source.displayNameEn) [official=\(r.isOfficial), model=\(r.isModelEstimate)]")
             print("  Semantics:  Now='\(r.semantics.nowLabelEn)' | Today='\(r.semantics.todayLabelEn)'")
-            print("  Observed:   \(iso.string(from: r.observedAt))\(r.sourceJalaliDateText.map { " (\($0))" } ?? "")")
+            print("  Observed:   \(r.observedAt.map { iso.string(from: $0) } ?? "unknown")\(r.sourceJalaliDateText.map { " (\($0))" } ?? "")")
             if !r.pollutants.isEmpty {
                 let summary = r.pollutants.map { p in
                     let domMark = p.isDominant ? "*" : ""

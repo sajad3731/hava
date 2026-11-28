@@ -29,12 +29,7 @@ enum MenuBarBadgeRenderer {
             isDark ? .white : .black
         }
 
-        let font = NSFont.systemFont(ofSize: 12, weight: .semibold)
-        let roundedFont: NSFont = if let desc = font.fontDescriptor.withDesign(.rounded) {
-            NSFont(descriptor: desc, size: 12) ?? font
-        } else {
-            font
-        }
+        let roundedFont = HavaTypography.nsFont(size: 12, weight: .semibold, rounded: true, persian: language.isPersian)
 
         let attrs: [NSAttributedString.Key: Any] = [
             .font: roundedFont,

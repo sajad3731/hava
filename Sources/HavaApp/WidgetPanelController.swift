@@ -6,61 +6,82 @@ import SwiftUI
 private final class DesktopWidgetPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
-}
 
-@MainActor
-private final class DraggableWidgetHostingView<Content: View>: NSHostingView<Content> {
+    /// Height of the top band that keeps the edit toolbar (size, remove, done) clickable in edit mode.
+    static let editToolbarHeight: CGFloat = 44
+
     var isEditingEnabled: () -> Bool = { false }
     var onDragFinished: ((NSPoint) -> Void)?
 
     private var dragStartMouseLocation: NSPoint?
     private var dragStartWindowOrigin: NSPoint?
-    private var didDrag = false
+    private var isDragging = false
 
-    override func mouseDown(with event: NSEvent) {
-        if isEditingEnabled(), let win = window {
+    /// Moves the panel at the window level, so the drag works no matter which SwiftUI or
+    /// AppKit subview sits under the cursor and even though the panel never becomes key.
+    override func sendEvent(_ event: NSEvent) {
+        guard isEditingEnabled() else {
+            resetDrag()
+            super.sendEvent(event)
+            return
+        }
+
+        switch event.type {
+        case .leftMouseDown:
+            if event.locationInWindow.y >= frame.height - Self.editToolbarHeight {
+                resetDrag()
+                super.sendEvent(event)
+                return
+            }
             dragStartMouseLocation = NSEvent.mouseLocation
-            dragStartWindowOrigin = win.frame.origin
-            didDrag = false
+            dragStartWindowOrigin = frame.origin
+            isDragging = false
+
+        case .leftMouseDragged:
+            guard let startMouse = dragStartMouseLocation, let startOrigin = dragStartWindowOrigin else {
+                super.sendEvent(event)
+                return
+            }
+            let current = NSEvent.mouseLocation
+            let dx = current.x - startMouse.x
+            let dy = current.y - startMouse.y
+            if !isDragging {
+                guard hypot(dx, dy) >= 3 else { return }
+                isDragging = true
+                NSCursor.closedHand.push()
+            }
+            setFrameOrigin(NSPoint(x: startOrigin.x + dx, y: startOrigin.y + dy))
+
+        case .leftMouseUp:
+            guard dragStartMouseLocation != nil else {
+                super.sendEvent(event)
+                return
+            }
+            let moved = isDragging
+            resetDrag()
+            if moved {
+                onDragFinished?(frame.origin)
+            }
+
+        default:
+            super.sendEvent(event)
         }
-        super.mouseDown(with: event)
     }
 
-    override func mouseDragged(with event: NSEvent) {
-        guard isEditingEnabled(),
-              let win = window,
-              let startMouse = dragStartMouseLocation,
-              let startOrigin = dragStartWindowOrigin else {
-            super.mouseDragged(with: event)
-            return
-        }
-
-        let current = NSEvent.mouseLocation
-        let dx = current.x - startMouse.x
-        let dy = current.y - startMouse.y
-
-        if !didDrag && hypot(dx, dy) < 4 {
-            super.mouseDragged(with: event)
-            return
-        }
-
-        didDrag = true
-        let nextOrigin = NSPoint(x: startOrigin.x + dx, y: startOrigin.y + dy)
-        win.setFrameOrigin(nextOrigin)
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        if didDrag, let win = window {
-            onDragFinished?(win.frame.origin)
-            dragStartMouseLocation = nil
-            dragStartWindowOrigin = nil
-            didDrag = false
-            return
+    private func resetDrag() {
+        if isDragging {
+            NSCursor.pop()
         }
         dragStartMouseLocation = nil
         dragStartWindowOrigin = nil
-        super.mouseUp(with: event)
+        isDragging = false
     }
+}
+
+@MainActor
+private final class WidgetHostingView<Content: View>: NSHostingView<Content> {
+    /// The panel is never key, so every click is a "first mouse" click; accept it.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
 @MainActor
@@ -288,12 +309,12 @@ final class WidgetPanelController {
             }
         )
 
-        let hosting = DraggableWidgetHostingView(rootView: rootView)
+        let hosting = WidgetHostingView(rootView: rootView)
         hosting.sizingOptions = []
-        hosting.isEditingEnabled = { [weak self] in
+        panel.isEditingEnabled = { [weak self] in
             self?.monitor.preferences.isEditingWidgets ?? false
         }
-        hosting.onDragFinished = { [weak self] rawOrigin in
+        panel.onDragFinished = { [weak self] rawOrigin in
             self?.handleDragFinished(widgetId: config.id, rawOrigin: rawOrigin)
         }
         panel.contentView = hosting

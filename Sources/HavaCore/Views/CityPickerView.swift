@@ -63,6 +63,7 @@ public struct CityPickerView: View {
             }
         }
         .frame(minWidth: 380, minHeight: 440)
+        .havaFont(.body)
         .environment(\.locale, language.locale)
         .environment(\.layoutDirection, language.layoutDirection)
     }
@@ -75,14 +76,14 @@ public struct CityPickerView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(language.isPersian ? city.nameFa : city.nameEn)
-                        .font(.body.weight(.medium))
+                        .havaFont(.body, weight: .medium)
                     HStack(spacing: 6) {
                         Text(language.isPersian ? city.nameEn : city.nameFa)
-                            .font(.caption)
+                            .havaFont(.caption)
                             .foregroundStyle(.secondary)
                         if let prov = language.isPersian ? city.provinceFa : city.provinceEn {
                             Text("· \(prov)")
-                                .font(.caption)
+                                .havaFont(.caption)
                                 .foregroundStyle(.tertiary)
                         }
                     }

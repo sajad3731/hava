@@ -43,6 +43,8 @@ public struct TehranAQCCProvider: AQIProvider {
         var selectedStationFa: String?
         var readingLat = request.latitude
         var readingLon = request.longitude
+        var semantics = IndexSemantics.tehranAQCC
+        var hourlyHistory = snapshot.hourly48h
         var pollutants = buildCityPollutants(
             onlineDetails: onlineDetails,
             fallbackAverages: snapshot.todayPollutantAverages,
@@ -55,6 +57,9 @@ public struct TehranAQCCProvider: AQIProvider {
                 nowAQI = stAQI
                 officialBandFa = nil
             }
+            // The hourly series is city-wide; don't plot it (or derive a trend) against a station value.
+            semantics = .tehranStation
+            hourlyHistory = []
             selectedStationEn = nearest.nameEn
             selectedStationFa = nearest.nameFa
             readingLat = nearest.latitude
@@ -71,7 +76,7 @@ public struct TehranAQCCProvider: AQIProvider {
             }
         }
 
-        let observedAt = snapshot.hourly48h.last?.date ?? Date()
+        let observedAt = snapshot.hourly48h.last?.date
 
         return AQIReading(
             cityNameEn: "Tehran",
@@ -86,13 +91,13 @@ public struct TehranAQCCProvider: AQIProvider {
             officialBandNameFa: officialBandFa,
             dominantPollutant: dominant,
             pollutants: pollutants,
-            hourlyHistory: snapshot.hourly48h,
+            hourlyHistory: hourlyHistory,
             nearestStations: Array(stationReadings.prefix(8)),
             tomorrowForecast: nil,
             source: .tehranAQCC,
             isOfficial: true,
             isModelEstimate: false,
-            semantics: .tehranAQCC,
+            semantics: semantics,
             observedAt: observedAt,
             fetchedAt: Date(),
             sourceJalaliDateText: snapshot.jalaliDateText

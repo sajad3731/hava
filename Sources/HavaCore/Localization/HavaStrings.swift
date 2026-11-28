@@ -112,6 +112,13 @@ public enum HavaFormatter {
         return formatter.string(from: date)
     }
 
+    public static func relativeAge(from date: Date?, now: Date = Date(), language: AppLanguage) -> String {
+        guard let date else {
+            return HavaStrings.string("status.time_unknown", language: language)
+        }
+        return relativeAge(from: date, now: now, language: language)
+    }
+
     public static func relativeAge(from date: Date, now: Date = Date(), language: AppLanguage) -> String {
         let seconds = max(0, Int(now.timeIntervalSince(date)))
         let minutes = seconds / 60

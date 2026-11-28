@@ -34,10 +34,9 @@ final class NotificationManager {
         let isImprovedNow = reading.band <= .moderate
         let now = Date()
 
+        // While rate-limited, keep the last notified state untouched so a crossing that
+        // happens inside the window still fires once the window has passed.
         if let lastSentAt, now.timeIntervalSince(lastSentAt) < minimumInterval {
-            if isUnhealthyNow != wasUnhealthy {
-                wasUnhealthy = isUnhealthyNow
-            }
             return
         }
 

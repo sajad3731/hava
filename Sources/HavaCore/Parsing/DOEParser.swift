@@ -88,8 +88,8 @@ public enum DOEParser {
         request: AQIRequest
     ) throws -> AQIReading {
         let stateId = request.doeStateId ?? rows.first?.stateId ?? 0
-        let stationById = Dictionary(uniqueKeysWithValues: stations.map { ($0.stationId, $0) })
-        let regionById = Dictionary(uniqueKeysWithValues: regions.map { ($0.regionId, $0) })
+        let stationById = Dictionary(stations.map { ($0.stationId, $0) }, uniquingKeysWith: { first, _ in first })
+        let regionById = Dictionary(regions.map { ($0.regionId, $0) }, uniquingKeysWith: { first, _ in first })
 
         // Build nearby stations list with live AQI values when available.
         let stationRows = rows.filter { $0.stationId > 0 }
@@ -139,7 +139,7 @@ public enum DOEParser {
         if selectedRow == nil {
             if let targetRegionId {
                 selectedRow = rows.first(where: {
-                    $0.stationId == -stateId && $0.regionId == targetRegionId && ($0.aqi != nil || $0.aqI11 != nil)
+                    $0.stationId == -stateId && $0.regionId == targetRegionId && $0.aqi != nil
                 })
             }
             if selectedRow == nil, let targetRegionId {
@@ -160,7 +160,8 @@ public enum DOEParser {
             }
         }
 
-        guard let row = selectedRow, let nowVal = row.aqi ?? row.aqI11 else {
+        // Only the 12h "now" index may fill the Now slot; the 24h index never stands in for it.
+        guard let row = selectedRow, let nowVal = row.aqi else {
             throw ProviderError.noDataForLocation
         }
 
@@ -172,7 +173,7 @@ public enum DOEParser {
         let todayAQI = row.aqI11.map { Int($0.rounded()) }
         let dom = dominantPollutant(from: row)
         let pollutants = buildPollutants(from: row, dominant: dom)
-        let observedAt = parseDate(row.date) ?? Date()
+        let observedAt = parseDate(row.date)
 
         return AQIReading(
             cityNameEn: cityEn,
@@ -204,7 +205,7 @@ public enum DOEParser {
         latitude: Double,
         longitude: Double
     ) -> Int? {
-        let stationById = Dictionary(uniqueKeysWithValues: stations.map { ($0.stationId, $0) })
+        let stationById = Dictionary(stations.map { ($0.stationId, $0) }, uniquingKeysWith: { first, _ in first })
         var bestRegion: Int?
         var bestDist = Double.infinity
         for row in rows where row.stationId > 0 && (row.aqi != nil || row.aqI11 != nil) {
@@ -262,12 +263,25 @@ public enum DOEParser {
         }
     }
 
-    private static func parseDate(_ raw: String?) -> Date? {
-        guard let raw, !raw.isEmpty else { return nil }
+    /// Accepts `yyyy-MM-ddTHH:mm:ss` with optional fractional seconds and an optional zone
+    /// suffix; zone-less values are Tehran local time. Returns nil when the time is unknown.
+    static func parseDate(_ raw: String?) -> Date? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+
+        let zoned = ISO8601DateFormatter()
+        zoned.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = zoned.date(from: raw) { return date }
+        zoned.formatOptions = [.withInternetDateTime]
+        if let date = zoned.date(from: raw) { return date }
+
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
         formatter.timeZone = ParsingHelpers.tehranTimeZone
-        return formatter.date(from: raw)
+        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSSS", "yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss.SS",
+                       "yyyy-MM-dd'T'HH:mm:ss.S", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: raw) { return date }
+        }
+        return nil
     }
 }

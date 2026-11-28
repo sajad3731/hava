@@ -18,6 +18,9 @@ public actor AQIService {
     private let openMeteoProvider: OpenMeteoProvider
     private let cache: AQICache
 
+    /// Cached readings older than this are not shown at all; the UI goes to its unavailable state.
+    public static let maximumCacheAge: TimeInterval = 6 * 3600
+
     public init(
         http: HTTPClient = HTTPClient(),
         cache: AQICache = AQICache()
@@ -42,7 +45,7 @@ public actor AQIService {
         } catch let error as ProviderError where error == .cancelled {
             throw error
         } catch {
-            if let cached = await cache.reading(for: request.cacheKey) {
+            if let cached = await usableCachedReading(for: request) {
                 return AQIFetchOutcome(
                     reading: cached.markedStale(),
                     usedFallbackNotice: true,
@@ -54,7 +57,14 @@ public actor AQIService {
     }
 
     public func cachedReading(for request: AQIRequest) async -> AQIReading? {
-        await cache.reading(for: request.cacheKey)?.markedStale()
+        await usableCachedReading(for: request)?.markedStale()
+    }
+
+    private func usableCachedReading(for request: AQIRequest) async -> AQIReading? {
+        guard let cached = await cache.reading(for: request.cacheKey) else { return nil }
+        let referenceDate = cached.observedAt ?? cached.fetchedAt
+        guard Date().timeIntervalSince(referenceDate) <= Self.maximumCacheAge else { return nil }
+        return cached
     }
 
     private func fetchLive(for request: AQIRequest, override: ProviderOverride) async throws -> AQIFetchOutcome {

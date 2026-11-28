@@ -185,11 +185,14 @@ public final class AirQualityMonitor {
 
             do {
                 let outcome = try await service.fetchReading(for: request, override: preferences.providerOverride)
-                consecutiveFailures = 0
-                backoffTask?.cancel()
                 if outcome.reading.isStale {
+                    // Every live source failed and the service fell back to the cache: retry with backoff.
+                    consecutiveFailures += 1
                     primaryState = .stale(outcome.reading, error: outcome.underlyingErrorDescription ?? "")
+                    scheduleBackoffRetry()
                 } else {
+                    consecutiveFailures = 0
+                    backoffTask?.cancel()
                     primaryState = .loaded(outcome.reading)
                     onReadingUpdated?(outcome.reading)
                 }

@@ -71,9 +71,10 @@ public final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
             status = .permissionDenied
             return
         case .notDetermined:
+            // No timeout here: the user may take any time to answer the permission prompt.
+            // The location request (and its timeout) starts once authorization arrives.
             status = .locating
             manager.requestWhenInUseAuthorization()
-            startTimeout()
         case .authorized, .authorizedAlways:
             status = .locating
             manager.requestLocation()
@@ -100,8 +101,14 @@ public final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
             guard let self else { return }
             switch auth {
             case .authorized, .authorizedAlways:
-                if case .locating = self.status {
+                // Also recover from an earlier failure (for example a timeout) once access is granted.
+                switch self.status {
+                case .locating, .failed, .permissionDenied:
+                    self.status = .locating
                     self.manager.requestLocation()
+                    self.startTimeout()
+                case .idle, .resolved:
+                    break
                 }
             case .denied, .restricted:
                 self.timeoutTask?.cancel()

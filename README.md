@@ -56,6 +56,10 @@ open ~/Applications/Hava.app
 
 `build.sh` compiles `HavaApp` (`x86_64`), generates `AppIcon.icns` (with light/dark variants saved in `Resources/`), bundles `Info.plist`, `.lproj` localizations, and `Hava_HavaCore.bundle`, signs the app ad-hoc (`codesign --force --deep --sign -`), and installs it to `~/Applications/Hava.app`.
 
+**Persian font:** the Persian UI uses IRANYekanX FaNum (Persian digit shapes built in). It is a proprietary font, so it is not in this repo: `build.sh` copies seven weights plus `FontLicense.txt` from a local licensed copy into `Contents/Resources/Fonts` (registered through `ATSApplicationFontsPath`). The default source is `~/Projects/OTHERS/FONTS/IRANYekanX(Pro)/Farsi numerals`; override it with `HAVA_PERSIAN_FONT_DIR`. Without it, Persian falls back to the system font.
+
+**Moving the widget:** right-click it and choose *Move or Resize Desktop Widget* (or use the move button in the menu bar popover, or the Settings toggle), drag it anywhere below its top toolbar, then click ✓.
+
 ### Live CLI check
 
 ```zsh
