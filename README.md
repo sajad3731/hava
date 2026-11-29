@@ -1,6 +1,6 @@
 # Hava (هوا)
 
-[![Release](https://img.shields.io/github/v/release/sajad3731/hava)](https://github.com/sajad3731/hava/releases/latest) [![Downloads](https://img.shields.io/github/downloads/sajad3731/hava/latest/total)](https://github.com/sajad3731/hava/releases/latest)
+[![Release](https://img.shields.io/github/v/release/sajad3731/hava)](https://github.com/sajad3731/hava/releases/latest) [![Downloads](https://img.shields.io/github/downloads/sajad3731/hava/latest/total)](https://github.com/sajad3731/hava/releases/latest) [![License](https://img.shields.io/github/license/sajad3731/hava)](LICENSE)
 
 Native macOS 26 air-quality desktop widget and menu bar app showing the **current Air Quality Index (AQI)** and **today's average AQI** for your location, backed by official Iranian local sources inside Iran and Open-Meteo abroad.
 
