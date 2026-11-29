@@ -86,3 +86,9 @@ swift test --arch x86_64 \
   -Xlinker -rpath -Xlinker /Library/Developer/CommandLineTools/Library/Developer/Frameworks \
   -Xlinker -rpath -Xlinker /Library/Developer/CommandLineTools/Library/Developer/usr/lib
 ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). The IRANYekanX Persian font is proprietary and is not part of this repository or the release builds.
