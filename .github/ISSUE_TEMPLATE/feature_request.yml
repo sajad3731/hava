@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an idea or a new city or data source
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Links to a data source or API are very useful for city requests.

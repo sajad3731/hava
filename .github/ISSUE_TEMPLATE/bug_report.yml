@@ -1,0 +1,48 @@
+name: Bug report
+description: Something is wrong or not working as expected
+labels: [bug]
+body:
+  - type: input
+    id: hava-version
+    attributes:
+      label: Hava version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "26.0"
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: City
+      placeholder: Tehran
+  - type: dropdown
+    id: source
+    attributes:
+      label: Data source shown
+      options:
+        - Tehran AQCC
+        - DOE (other Iranian city)
+        - Open-Meteo
+        - Not sure
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here if helpful.
